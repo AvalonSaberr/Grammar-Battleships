@@ -1,7 +1,6 @@
 {
   "name": "Grammar: Battleships",
   "short_name": "Battleships",
-  "description": "Online multiplayer Parts of Speech Battleships game",
   "id": "/",
   "start_url": "/",
   "scope": "/",
