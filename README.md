@@ -1,6 +1,17 @@
 # ⚓ Grammar: Battleships
 
-## 📋 Requirements
+## 🌐 Play Online Now (iOS, Android & Desktop)
+
+Play directly in your browser — **no installation required**:
+
+- **Live Website:** **[https://avalonsaberr-grammar-battleships.onrender.com](https://avalonsaberr-grammar-battleships.onrender.com)**
+
+> **Tip (iOS & Android):** Open the link in **Safari (iOS)** → tap **Share → Add to Home Screen**, or in **Chrome (Android)** → tap **⋮ → Install app** to play fullscreen with the app icon!  
+> *(Note: The free Render server sleeps after 15 minutes of inactivity and wakes up automatically in ~20–30 seconds on the first visit.)*
+
+---
+
+## 📋 Requirements (Local Hosting)
 
 This game runs on **JavaScript (Node.js)** — **Python is not required**.
 
