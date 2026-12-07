@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07355b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Battleships">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" href="/icon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Grammar: Battleships</title>
+</head>
+<body>
+  <!-- Full-bleed ocean backdrop & Plato-style corner islands -->
+  <div class="ocean-bg" aria-hidden="true">
+    <div class="water-caustics"></div>
+    <div class="water-waves"></div>
+    <svg class="scenery sc-tl" viewBox="0 0 150 110">
+      <ellipse cx="48" cy="30" rx="46" ry="24" fill="#2592bd" opacity="0.45"/>
+      <polygon points="22,8 66,4 80,32 46,48 12,34" fill="#828d96" stroke="#313f4a" stroke-width="2.2"/>
+      <polygon points="28,12 58,10 64,26 40,34" fill="#a2adb6"/>
+      <circle cx="38" cy="22" r="10" fill="#4f8a4b"/>
+      <circle cx="54" cy="20" r="8" fill="#65a85a"/>
+      <polygon points="88,30 112,26 118,44 94,48" fill="#77848e" stroke="#313f4a" stroke-width="1.8"/>
+    </svg>
+    <svg class="scenery sc-tr" viewBox="0 0 210 170">
+      <ellipse cx="156" cy="48" rx="92" ry="68" fill="#3cb6cc" opacity="0.32"/>
+      <path d="M 78,0 Q 64,76 118,108 Q 174,136 210,120 L 210,0 Z" fill="#d9b98c" stroke="#9e7f55" stroke-width="2.5"/>
+      <path d="M 98,0 Q 94,60 138,88 Q 178,108 210,94 L 210,0 Z" fill="#c7a574"/>
+      <polygon points="122,20 162,10 184,44 150,64 114,48" fill="#7c878f" stroke="#36434d" stroke-width="2.2"/>
+      <circle cx="144" cy="32" r="18" fill="#498245"/>
+      <circle cx="166" cy="42" r="14" fill="#5fa053"/>
+      <circle cx="128" cy="44" r="12" fill="#3c703b"/>
+    </svg>
+    <svg class="scenery sc-bl" viewBox="0 0 130 130">
+      <ellipse cx="28" cy="70" rx="46" ry="34" fill="#38a6c4" opacity="0.28"/>
+      <polygon points="0,34 44,46 56,78 28,102 0,96" fill="#8b969e" stroke="#313f4a" stroke-width="2.2"/>
+      <polygon points="6,46 34,54 40,74 18,86" fill="#aab5bd"/>
+      <circle cx="22" cy="66" r="11" fill="#4f8849"/>
+    </svg>
+    <svg class="scenery sc-br" viewBox="0 0 140 130">
+      <ellipse cx="100" cy="72" rx="50" ry="36" fill="#38a6c4" opacity="0.28"/>
+      <polygon points="80,44 126,34 140,76 118,102 74,88 68,62" fill="#89949c" stroke="#313f4a" stroke-width="2.2"/>
+      <polygon points="88,52 120,46 126,72 96,80" fill="#aab5bd"/>
+      <polygon points="78,84 100,76 108,96 84,102" fill="#707c85"/>
+    </svg>
+  </div>
+
+  <!-- TITLE / LOADING SCREEN -->
+  <section id="screen-splash" class="splash-screen">
+    <div class="splash-fleet-stage" aria-hidden="true">
+      <div class="splash-radar-ring"></div>
+      <div id="splash-ship-1" class="splash-ship ship-glide-a"></div>
+      <div id="splash-ship-2" class="splash-ship ship-glide-b"></div>
+    </div>
+    <div class="splash-content">
+      <div class="splash-crest">⚓ SEA BATTLE · PARTS OF SPEECH EDITION</div>
+      <h1 class="splash-title">GRAMMAR:<br><span>BATTLESHIPS</span></h1>
+      <p class="splash-tagline">Deploy your fleet · Master parts of speech · Sink the enemy armada</p>
+      <div id="splash-loader" class="splash-loader">
+        <div class="load-track"><div id="load-fill" class="load-fill"></div></div>
+        <div id="load-status" class="load-status">Preparing naval charts…</div>
+      </div>
+      <button id="btn-splash-play" class="btn-plato btn-green btn-xl splash-play hidden">▶ PLAY NOW</button>
+      <div class="splash-update-row">
+        <button type="button" id="btn-open-release" class="splash-update-link">🏷️ Latest Release</button>
+        <span class="splash-update-sep" aria-hidden="true">·</span>
+        <button type="button" id="btn-splash-credits" class="splash-update-link">📜 Credits</button>
+      </div>
+      <div id="home-version-badge" class="splash-version-note">v1.0.0 · GitHub</div>
+    </div>
+  </section>
+
+  <!-- FLOATING STARTING MENU BUTTON (Home Screen) -->
+  <button id="btn-open-splash" class="splash-return-btn hidden" type="button" title="Return to Starting Menu" aria-label="Return to Starting Menu">⚓ Starting Menu</button>
+
+  <!-- FLOATING AUDIO & ZOOM CONTROLS -->
+  <div class="top-floating-controls">
+    <button id="btn-music-float" class="music-float-btn" type="button" title="Toggle Soundtrack Music" aria-label="Toggle Soundtrack Music">🎵 Music: ON</button>
+    <div id="zoom-widget" class="zoom-widget hidden" title="Display zoom settings">
+      <button id="btn-zoom-out" type="button" aria-label="Zoom out">−</button>
+      <button id="btn-zoom-auto" type="button" title="Reset to Auto (~80% screen)">Auto</button>
+      <button id="btn-zoom-in" type="button" aria-label="Zoom in">+</button>
+    </div>
+  </div>
+
+  <div id="conn" class="conn hidden">⚠️ Connection lost – reconnecting…</div>
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="game-shell" class="plato-shell hidden">
+
+    <!-- PLATO TOP MATCH HEADER (no avatars) -->
+    <header id="plato-bar" class="plato-bar hidden">
+      <button id="btn-back" class="circle-btn" title="Leave room" aria-label="Back">‹</button>
+      <div class="vs-block">
+        <div class="player-plate" id="slot-opp">
+          <div class="plate-name" id="lbl-opp">Waiting…</div>
+          <div class="plate-turn hidden" id="turn-opp">Opponent's Turn</div>
+        </div>
+        <div class="vs-crest">
+          <div class="vs-text">VS</div>
+          <div id="hdr-room-code" class="hdr-code"></div>
+          <div id="match-clock" class="match-clock hidden">🕒 00:00</div>
+        </div>
+        <div class="player-plate" id="slot-me">
+          <div class="plate-name" id="lbl-me">You</div>
+          <div class="plate-turn hidden" id="turn-me">Your Turn</div>
+        </div>
+      </div>
+      <button id="btn-menu" class="circle-btn" title="Menu & Settings" aria-label="Menu">•••</button>
+    </header>
+
+    <!-- MAIN ARENA -->
+    <main class="arena">
+
+      <!-- HOME SCREEN -->
+      <section id="screen-home" class="screen">
+        <div class="home-hero">
+          <div class="brand-badge">⚓ ONLINE MULTIPLAYER SEA BATTLE</div>
+          <div class="home-title-row">
+            <img class="home-logo" src="/icon.svg" alt="Grammar: Battleships logo">
+            <h1 class="home-title">Grammar: <span>Battleships</span></h1>
+          </div>
+          <p class="home-sub">Outsmart your opponent with parts of speech to unlock naval power-up cards!</p>
+        </div>
+
+        <div class="home-grid">
+          <div class="glass-card home-panel">
+            <div class="field-group">
+              <label class="plato-label" for="name">CAPTAIN NAME</label>
+              <input id="name" class="plato-input" maxlength="14" placeholder="Captain">
+            </div>
+
+            <div class="deck-launcher-box">
+              <div class="deck-launcher-info">
+                <strong>📚 Question Decks</strong>
+                <span id="home-deck-stats">Connecting…</span>
+              </div>
+              <p class="deck-launcher-note">Create and publish question decks for all players to pick. Different question types are shuffled together automatically.</p>
+              <button id="btn-open-decks" class="btn-plato btn-gold full">📚 QUESTION DECK MAKER</button>
+            </div>
+
+            <div class="p2-link-box" id="p2-link-box">
+              <div class="deck-launcher-info">
+                <strong>📱 2nd Player Link (iOS &amp; Android)</strong>
+                <span id="p2-link-badge">Wi-Fi / Online</span>
+              </div>
+              <p class="deck-launcher-note">Open or scan this link on a 2nd device (iPhone, iPad, or Android) to join online:</p>
+              <div class="p2-link-row">
+                <a id="p2-link-anchor" class="p2-link-url" href="#" target="_blank" rel="noopener noreferrer">Loading link…</a>
+              </div>
+              <div class="p2-link-actions">
+                <button id="btn-p2-copy" type="button" class="btn-plato btn-blue btn-sm">📋 COPY LINK</button>
+                <button id="btn-p2-qr" type="button" class="btn-plato btn-gold btn-sm">📱 QR CODE</button>
+                <button id="btn-p2-share" type="button" class="btn-plato btn-dark btn-sm">📤 SHARE</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card home-panel">
+            <div class="settings-launcher-box">
+              <div class="deck-launcher-info">
+                <strong>⚙️ Match Settings</strong>
+                <span id="home-settings-summary">6 Ships · All Power-Ups · 30s Timer</span>
+              </div>
+              <button id="btn-open-settings" type="button" class="btn-plato btn-dark btn-sm full">⚙️ CUSTOM GAME SETTINGS</button>
+            </div>
+
+            <button id="btn-create" class="btn-plato btn-green btn-lg full">⚔️ CREATE ONLINE ROOM</button>
+            <div class="divider"><span>OR JOIN A FRIEND</span></div>
+            <div class="join-row">
+              <input id="code" class="plato-input code-in" maxlength="4" placeholder="CODE" autocomplete="off">
+              <button id="btn-join" class="btn-plato btn-blue">JOIN</button>
+            </div>
+            <button id="btn-practice" class="btn-plato btn-dark full">🤖 PRACTICE VS COMPUTER</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUESTION DECK MAKER SCREEN (publishes globally for all players) -->
+      <section id="screen-decks" class="screen hidden">
+        <div class="dm-shell">
+          <div class="dm-topbar">
+            <button id="btn-dm-back" class="btn-plato btn-dark">← BACK</button>
+            <div class="dm-title-wrap">
+              <div class="dm-title-row">
+                <h2>📚 Question Deck Maker</h2>
+                <span id="dm-sync-pill" class="dm-sync-pill">🟢 Synced with all players</span>
+              </div>
+              <span>Every published deck syncs live to all connected devices and players. Different parts-of-speech question types are shuffled automatically.</span>
+            </div>
+            <div class="dm-io-btns">
+              <button id="btn-dm-preview" class="btn-plato btn-blue btn-sm">👁 VIEW CARDS</button>
+              <button id="btn-dm-import" class="btn-plato btn-dark btn-sm">📥 IMPORT JSON</button>
+              <button id="btn-dm-export" class="btn-plato btn-dark btn-sm">📤 EXPORT</button>
+              <input id="dm-file-in" type="file" accept=".json,application/json" class="hidden">
+            </div>
+          </div>
+
+          <div class="dm-workspace">
+            <aside class="glass-card dm-sidebar">
+              <button id="btn-dm-new" class="btn-plato btn-green full">+ NEW QUESTION DECK</button>
+              <div id="dm-deck-list" class="dm-deck-list"></div>
+            </aside>
+
+            <div class="glass-card dm-editor">
+              <div class="dm-deck-meta">
+                <div class="field-group flex-1">
+                  <label class="plato-label" for="dm-name">QUESTION DECK NAME</label>
+                  <input id="dm-name" class="plato-input" maxlength="60" placeholder="e.g. Nouns, Verbs & Adjectives Pack">
+                </div>
+                <div class="field-group">
+                  <label class="plato-label" for="dm-author">AUTHOR (OPTIONAL)</label>
+                  <input id="dm-author" class="plato-input dm-author-in" maxlength="20" placeholder="Captain">
+                </div>
+                <div class="dm-save-actions">
+                  <button id="btn-dm-save" class="btn-plato btn-green">📤 PUBLISH DECK</button>
+                  <button id="btn-dm-delete" class="btn-plato btn-red btn-icon" title="Delete deck">🗑</button>
+                </div>
+              </div>
+
+              <div class="dm-composer">
+                <div class="dm-composer-head">
+                  <strong id="dm-form-title">Add a Question Card</strong>
+                  <div class="dm-format-wrap">
+                    <label for="q-format-sel" class="plato-label inline-lbl">TYPE:</label>
+                    <select id="q-format-sel" class="plato-input dm-select compact-sel">
+                      <option value="objective">Objective Question (Multiple Choice)</option>
+                      <option value="fill-blank">Subjective Question (Fill in the Blank)</option>
+                      <option value="builder">Build Sentence in Correct Order (Word Tiles)</option>
+                      <option value="spot-error">Click the Error in a Sentence</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="plato-label" for="q-prompt-in">QUESTION PROMPT</label>
+                  <input id="q-prompt-in" class="plato-input" maxlength="260" placeholder="Enter your parts-of-speech question prompt…">
+                </div>
+
+                <div id="dm-choice-fields">
+                  <div class="plato-label">ANSWER OPTIONS (MARK THE CORRECT ONE)</div>
+                  <div id="dm-opt-rows" class="dm-opt-rows"></div>
+                  <button type="button" id="btn-add-opt" class="btn-link">+ Add 4th option</button>
+                </div>
+
+                <div id="dm-blank-fields" class="hidden">
+                  <div class="field-group">
+                    <label class="plato-label" for="q-blank-ans-in">ACCEPTED ANSWER(S) (use ______ in prompt above; separate multiple accepted answers with |)</label>
+                    <input id="q-blank-ans-in" class="plato-input" maxlength="160" placeholder="e.g. carefully   or   wasn't | was not">
+                  </div>
+                </div>
+
+                <div id="dm-spot-fields" class="hidden">
+                  <div class="field-group">
+                    <label class="plato-label" for="q-spot-sentence-in">SENTENCE WITH AN ERROR (separate with spaces, or | for multi-word parts — then click the error word below)</label>
+                    <input id="q-spot-sentence-in" class="plato-input" maxlength="260" placeholder="e.g. The brave sailor steered the ship very careful through the fog.">
+                  </div>
+                  <div id="dm-spot-preview" class="dm-spot-preview"></div>
+                </div>
+
+                <div id="dm-builder-fields" class="hidden">
+                  <div class="field-group">
+                    <label class="plato-label" for="q-tiles-in">CORRECT SENTENCE / WORD TILES (separate with spaces, or | for multi-word tiles)</label>
+                    <input id="q-tiles-in" class="plato-input" maxlength="220" placeholder="e.g. The quick fox jumps happily">
+                  </div>
+                  <div id="dm-tile-preview" class="dm-tile-preview"></div>
+                </div>
+
+                <div class="field-group">
+                  <label class="plato-label" for="q-explain-in">PARTS OF SPEECH RULE EXPLANATION (SHOWN AFTER ANSWERING)</label>
+                  <input id="q-explain-in" class="plato-input" maxlength="320" placeholder="Explain the parts-of-speech rule shown as instant feedback…">
+                </div>
+
+                <div class="dm-composer-foot">
+                  <button type="button" id="btn-q-submit" class="btn-plato btn-blue">+ ADD CARD &amp; PUBLISH</button>
+                  <button type="button" id="btn-q-cancel" class="btn-plato btn-dark hidden">CANCEL EDIT</button>
+                </div>
+              </div>
+
+              <div class="dm-q-list-head">
+                <strong>Cards in this Question Deck (<span id="dm-q-count">0</span>) · Shuffled in play</strong>
+                <span class="muted-light" id="dm-unsaved-note"></span>
+              </div>
+              <div id="dm-q-list" class="dm-q-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOBBY SCREEN -->
+      <section id="screen-lobby" class="screen hidden">
+        <div class="glass-card center lobby-card">
+          <h2>Waiting for Opponent…</h2>
+          <p class="muted-light">Share this room code with your friend:</p>
+          <div id="lobby-code" class="room-code">----</div>
+          <p class="muted-light">Or open/scan this invite link on iOS, Android, or Desktop:</p>
+          <input id="lobby-link" class="plato-input link-in" readonly>
+          <div id="lobby-qr-wrap" class="lobby-qr-wrap hidden">
+            <div id="lobby-qr" class="qr-box"></div>
+            <span class="qr-caption">📱 Scan with iPhone / Android camera to join room</span>
+          </div>
+          <div id="lobby-settings-summary" class="lobby-rules-pill"></div>
+          <button id="btn-lobby-settings" type="button" class="btn-plato btn-gold btn-sm full" style="margin-bottom:10px">⚙️ EDIT MATCH SETTINGS</button>
+          <div class="plato-btn-pair wide-pair">
+            <button id="btn-copy" class="btn-plato btn-blue">📋 COPY LINK</button>
+            <button id="btn-lobby-leave" class="btn-plato btn-dark">CANCEL</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLACEMENT / SETUP SCREEN -->
+      <section id="screen-setup" class="screen hidden">
+        <div class="dual-windows setup-windows">
+          <!-- LEFT WINDOW: Deck & Deployment Command -->
+          <div class="game-window left-window">
+            <div class="win-header">
+              <span class="win-title">📋 FLEET DEPLOYMENT</span>
+              <button id="btn-setup-decks" class="btn-chip" type="button">📚 Deck Maker</button>
+            </div>
+            <div class="win-body setup-win-body">
+              <p id="setup-hint" class="setup-guide">
+                <strong>How to deploy:</strong> Drag &amp; drop your ships on the right ocean grid. Tap a ship to rotate it 90°.
+              </p>
+              <div id="setup-rules-pill" class="lobby-rules-pill"></div>
+
+              <div id="setup-deck-box" class="setup-deck-section">
+                <div class="plato-label" id="setup-deck-label">QUESTION DECK FOR OPPONENT</div>
+                <div id="setup-deck-cards" class="deck-cards-list"></div>
+              </div>
+
+              <div id="setup-actions" class="plato-btn-pair">
+                <button id="btn-random" class="btn-plato btn-dark btn-lg">🎲 RANDOM</button>
+                <button id="btn-ready" class="btn-plato btn-green btn-lg">✓ READY</button>
+              </div>
+
+              <div id="setup-wait" class="wait-banner hidden">
+                <span class="spinner">⚓</span>
+                <span id="setup-wait-text">Waiting for opponent…</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT WINDOW: Giant 10x10 Ocean Deployment Map -->
+          <div class="game-window right-window">
+            <div class="win-header">
+              <span class="win-title">🌊 YOUR OCEAN GRID (10 × 10)</span>
+              <span class="win-pill" id="setup-fleet-pill">6 SHIPS · 26 SQUARES</span>
+            </div>
+            <div class="win-body map-win-body">
+              <div class="map-board-slot">
+                <div class="coord-frame">
+                  <div class="coord-cols" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span></div>
+                  <div class="coord-rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                  <div class="grid-stage">
+                    <div id="place-board" class="ocean-grid placement-grid"></div>
+                  </div>
+                </div>
+              </div>
+              <div id="setup-rotate-bar" class="setup-rotate-bar">
+                <button id="btn-rotate-ship" type="button" class="btn-plato btn-gold btn-sm">🔄 ROTATE SHIP (90°)</button>
+                <span id="setup-rotate-hint" class="setup-rotate-hint">Tap a ship to rotate · Drag to move</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE HEADS / TAILS COIN FLIP SCREEN -->
+      <section id="screen-coin" class="screen hidden">
+        <div class="glass-card center coin-card">
+          <div class="coin-badge">🪙 FIRST TURN TOSS</div>
+          <h2 id="coin-title">Call the Coin!</h2>
+          <p id="coin-prompt" class="muted-light"></p>
+
+          <div class="coin-stage">
+            <div id="coin-disc" class="coin-disc">
+              <div class="coin-face-icon" id="coin-face-icon">👑</div>
+              <div class="coin-face-text" id="coin-face-text">HEADS</div>
+            </div>
+          </div>
+
+          <div id="coin-choices" class="coin-choices hidden">
+            <button type="button" id="btn-pick-heads" class="coin-choice-btn heads">
+              <span class="cc-icon">👑</span>
+              <span class="cc-title">HEADS</span>
+              <span class="cc-sub">Crown Side</span>
+            </button>
+            <button type="button" id="btn-pick-tails" class="coin-choice-btn tails">
+              <span class="cc-icon">⚓</span>
+              <span class="cc-title">TAILS</span>
+              <span class="cc-sub">Anchor Side</span>
+            </button>
+          </div>
+
+          <p id="coin-result" class="coin-result"></p>
+        </div>
+      </section>
+
+      <!-- BATTLE SCREEN: LEFT = QUESTION CARDS, CENTER = MAP + ENEMY SHIPS, RIGHT = POWER-UP CARD INVENTORY -->
+      <section id="screen-turn" class="screen hidden">
+        <div id="opp-dc" class="dc-banner hidden">Opponent disconnected – waiting for them to return…</div>
+
+        <!-- BATTLE ELAPSED TIMER + LIVE TURN COUNTDOWN BAR -->
+        <div class="battle-timers-row">
+          <div id="battle-elapsed-box" class="battle-elapsed-box" role="timer" aria-live="off" title="How long this battle has been going on">
+            <span class="beb-dot" aria-hidden="true"></span>
+            <span class="beb-label">⚔️ BATTLE TIME</span>
+            <span id="battle-elapsed-time" class="beb-time">00:00</span>
+          </div>
+
+          <div id="turn-timer-bar" class="turn-timer-bar hidden" role="timer" aria-live="off">
+            <div class="ttb-head">
+              <span id="ttb-label" class="ttb-label">⏱ TURN TIMER</span>
+              <span id="ttb-time" class="ttb-time">30s</span>
+            </div>
+            <div class="ttb-track">
+              <div id="ttb-fill" class="ttb-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dual-windows battle-windows">
+          <!-- LEFT WINDOW: Dedicated Question Cards & Instant Feedback -->
+          <div class="game-window left-window" id="quiz-window">
+            <div class="win-header">
+              <span class="win-title" id="quiz-win-title">🃏 QUESTION CARD</span>
+              <span class="win-pill" id="quiz-win-badge">PARTS OF SPEECH</span>
+            </div>
+
+            <div class="win-body quiz-win-body">
+              <div id="quiz-panel" class="quiz-panel"></div>
+            </div>
+          </div>
+
+          <!-- CENTER WINDOW: Interactive Ocean Map Grid + Enemy Ship Pictures -->
+          <div class="game-window right-window" id="map-window">
+            <div class="win-header map-win-header">
+              <div class="map-tabs" role="tablist">
+                <button type="button" id="tab-enemy-map" class="map-tab active">🎯 Enemy Waters</button>
+                <button type="button" id="tab-own-map" class="map-tab">🚢 Your Fleet</button>
+              </div>
+              <div class="map-hdr-right">
+                <span id="turn-timer" class="timer-pill hidden">⏱ 30s</span>
+                <div id="target-readout" class="target-readout">TARGET: --</div>
+              </div>
+            </div>
+
+            <div class="win-body map-win-body">
+              <div id="battle-banner" class="battle-banner"></div>
+              <div id="map-rotate-bar" class="map-rotate-bar hidden">
+                <button id="btn-map-rotate" type="button" class="btn-plato btn-gold btn-sm full">🔄 ROTATE TORPEDO: HORIZONTAL → VERTICAL</button>
+              </div>
+
+              <div class="map-board-slot">
+                <!-- Enemy Waters View -->
+                <div id="view-enemy-map" class="coord-frame">
+                  <div class="coord-cols" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span></div>
+                  <div class="coord-rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                  <div class="grid-stage" id="enemy-stage">
+                    <div id="board-enemy" class="ocean-grid enemy-grid"></div>
+                    <div id="fx-stage" class="fx-stage" aria-hidden="true"></div>
+                    <div id="callout-banner" class="callout-banner hidden"></div>
+                  </div>
+                </div>
+
+                <!-- Your Fleet Full-Size View -->
+                <div id="view-own-map" class="coord-frame hidden">
+                  <div class="coord-cols" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span></div>
+                  <div class="coord-rows" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+                  <div class="grid-stage" id="own-stage">
+                    <div id="board-own" class="ocean-grid own-grid"></div>
+                    <div id="own-fx-stage" class="fx-stage" aria-hidden="true"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact Enemy Fleet List with Miniature Ship Pictures -->
+              <div class="enemy-fleet-strip">
+                <div class="efs-head">
+                  <span class="fleet-lbl">ENEMY SHIPS (<span id="ships-left">6</span> AFLOAT)</span>
+                </div>
+                <div id="enemy-fleet-pics" class="enemy-fleet-pics"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT SIDEBAR WINDOW: Power-Up Card Inventory (right beside the ship map!) -->
+          <div class="game-window inventory-window" id="inventory-window">
+            <div class="win-header inv-header">
+              <span class="win-title">🎒 INVENTORY</span>
+              <span class="win-pill" id="inv-ready-badge">CANNON READY</span>
+            </div>
+            <div class="win-body inv-body">
+              <div class="inv-top-controls">
+                <div class="inv-streak-inline">
+                  <span class="inv-streak-lbl">STREAK</span>
+                  <div id="hud-streak" class="streak-pips compact-pips"></div>
+                </div>
+                <button id="btn-torp-dir" class="btn-chip hidden" type="button">🔄 Torpedo: Horizontal (R)</button>
+              </div>
+              <div id="weapons-dock" class="powerup-cards-grid"></div>
+              <div id="weapon-hint" class="weapon-hint"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VICTORY / DEFEAT SCREEN -->
+      <section id="screen-over" class="screen hidden" aria-live="polite">
+        <div class="over-atmosphere" aria-hidden="true">
+          <div class="over-rays"></div>
+          <div class="over-vignette"></div>
+        </div>
+
+        <div id="over-card" class="glass-card center victory-card">
+          <div class="over-hero">
+            <div id="over-emblem" class="over-emblem" aria-hidden="true"></div>
+            <div class="over-hero-copy">
+              <div class="over-badges-row">
+                <span id="over-ribbon" class="victory-ribbon">VICTORY</span>
+                <span id="over-rank" class="over-rank-pill">⭐ GRAND ADMIRAL</span>
+              </div>
+              <h2 id="over-title" class="victory-title">You Ruled the Seas!</h2>
+              <p id="over-sub" class="over-sub"></p>
+            </div>
+          </div>
+
+          <div class="over-body-grid">
+            <div class="over-report-panel">
+              <div id="over-stats" class="stats-grid"></div>
+              <div id="over-h2h" class="over-h2h hidden">
+                <div class="over-h2h-head">
+                  <span class="h2h-me" id="h2h-me-name">YOU</span>
+                  <span class="h2h-mid">HEAD-TO-HEAD</span>
+                  <span class="h2h-opp" id="h2h-opp-name">OPPONENT</span>
+                </div>
+                <div id="over-h2h-rows" class="over-h2h-rows"></div>
+              </div>
+            </div>
+
+            <div class="over-boards-panel">
+              <div class="over-boards">
+                <div class="over-board-card">
+                  <div class="over-board-head">
+                    <span class="mini-head" id="over-t1">YOUR FLEET</span>
+                    <span class="over-fleet-badge" id="over-s1">0/6 AFLOAT</span>
+                  </div>
+                  <div id="over-b1" class="ocean-grid over-grid"></div>
+                </div>
+                <div class="over-board-card">
+                  <div class="over-board-head">
+                    <span class="mini-head" id="over-t2">ENEMY FLEET</span>
+                    <span class="over-fleet-badge" id="over-s2">0/6 AFLOAT</span>
+                  </div>
+                  <div id="over-b2" class="ocean-grid over-grid"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="over-footer">
+            <div id="rematch-note" class="rematch-note hidden"></div>
+            <div class="plato-btn-pair wide-pair over-actions">
+              <button id="btn-rematch" class="btn-plato btn-green btn-lg">🔄 PLAY REMATCH</button>
+              <button id="btn-again" class="btn-plato btn-dark btn-lg">🏠 MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FULL-SCREEN DRAMATIC VICTORY / DEFEAT BANNER OVERLAY -->
+      <div id="over-cinematic" class="over-cinematic hidden" role="dialog" aria-modal="true" aria-label="Match Result">
+        <div class="oc-backdrop"></div>
+        <div class="oc-rays" aria-hidden="true"></div>
+        <div class="oc-content">
+          <div id="oc-emblem" class="oc-emblem" aria-hidden="true"></div>
+          <div id="oc-kicker" class="oc-kicker">NAVAL BATTLE CONCLUDED</div>
+          <h2 id="oc-heading" class="oc-heading">VICTORY</h2>
+          <p id="oc-sub" class="oc-sub">Enemy armada destroyed!</p>
+          <span class="oc-tap-hint">Click anywhere to view battle report</span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- PLATO "Say hello..." BOTTOM CHAT DOCK -->
+    <div id="chat-dock" class="chat-dock hidden">
+      <div id="chat-bubbles" class="chat-bubbles"></div>
+      <form id="chat-form" class="chat-bar" autocomplete="off">
+        <input id="chat-input" type="text" maxlength="120" placeholder="Say hello...">
+        <button type="button" id="btn-quick-chat" class="chat-icon-btn" title="Quick chat">💬</button>
+        <button type="submit" class="chat-send-btn" title="Send">➤</button>
+      </form>
+      <div id="quick-chat-tray" class="quick-chat-tray hidden">
+        <button type="button" data-msg="Hello! 👋">Hello! 👋</button>
+        <button type="button" data-msg="Good luck! ⚓">Good luck!</button>
+        <button type="button" data-msg="Nice shot! 💥">Nice shot!</button>
+        <button type="button" data-msg="Oops! 😅">Oops!</button>
+        <button type="button" data-msg="GG! 🏆">GG!</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PLATO "..." MENU & ZOOM SETTINGS MODAL -->
+  <div id="menu-modal" class="modal-backdrop hidden">
+    <div class="glass-card menu-card">
+      <h3>Battle Menu &amp; Settings</h3>
+      <div id="menu-room" class="menu-room"></div>
+
+      <div class="zoom-settings-box">
+        <div class="plato-label">DISPLAY ZOOM (<span id="menu-zoom-val">Auto 80%</span>)</div>
+        <div class="zoom-preset-row">
+          <button type="button" class="z-chip" data-zoom="auto">Auto</button>
+          <button type="button" class="z-chip" data-zoom="0.8">80%</button>
+          <button type="button" class="z-chip" data-zoom="0.9">90%</button>
+          <button type="button" class="z-chip" data-zoom="1">100%</button>
+          <button type="button" class="z-chip" data-zoom="1.15">115%</button>
+          <button type="button" class="z-chip" data-zoom="1.3">130%</button>
+        </div>
+      </div>
+
+      <button id="btn-music-mute" class="btn-plato btn-dark full">🎵 Soundtrack: ON</button>
+      <button id="btn-mute" class="btn-plato btn-dark full">🔊 Sound FX: ON</button>
+      <button id="btn-show-log" class="btn-plato btn-dark full">📜 Battle Log</button>
+      <div id="menu-log" class="menu-log hidden"></div>
+      <button id="btn-menu-credits" type="button" class="btn-plato btn-dark full">🏅 Credits &amp; Licenses</button>
+      <button id="btn-menu-surrender" type="button" class="btn-plato btn-gold full hidden">🏳️ Surrender Battle</button>
+      <button id="btn-menu-leave" class="btn-plato btn-red full">Leave Match</button>
+      <button id="btn-menu-close" class="btn-plato btn-blue full">Close</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM GAME SETTINGS MODAL (Host Configurator) -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="glass-card settings-card">
+      <div class="dv-header">
+        <div>
+          <h3>⚙️ Custom Game Settings</h3>
+          <span class="muted-light">Configure fleet ships, power-ups, turn timer &amp; combat rules before battle.</span>
+        </div>
+        <button type="button" id="btn-cfg-close" class="btn-plato btn-dark btn-sm">✕</button>
+      </div>
+
+      <div class="cfg-presets">
+        <span class="plato-label inline-lbl">PRESETS:</span>
+        <button type="button" class="cfg-chip" data-preset="standard">⚓ Plato Standard (6)</button>
+        <button type="button" class="cfg-chip" data-preset="blitz">⚡ Quick Blitz (4)</button>
+        <button type="button" class="cfg-chip" data-preset="mega">🔥 Mega Armada (10)</button>
+      </div>
+
+      <div class="cfg-section">
+        <div class="cfg-sec-head">
+          <span class="plato-label" style="margin:0">FLEET COMPOSITION (CHOOSE SHIP COUNTS)</span>
+          <span id="cfg-fleet-total" class="win-pill">6 ships · 26 / 54 sq</span>
+        </div>
+        <div id="cfg-ships-grid" class="cfg-ships-grid"></div>
+      </div>
+
+      <div class="cfg-section">
+        <div class="cfg-sec-head">
+          <span class="plato-label" style="margin:0">ENABLED POWER-UP CARDS</span>
+          <div class="cfg-mini-actions">
+            <button type="button" id="btn-pu-all" class="cfg-chip">All ON</button>
+            <button type="button" id="btn-pu-none" class="cfg-chip">All OFF</button>
+          </div>
+        </div>
+        <div id="cfg-pu-row" class="cfg-pu-row"></div>
+      </div>
+
+      <div class="cfg-rules-grid">
+        <div class="cfg-section">
+          <span class="plato-label">BONUS SHOT ON HIT</span>
+          <button type="button" id="btn-cfg-extrashot" class="cfg-toggle">OFF — 1 shot per question</button>
+        </div>
+        <div class="cfg-section">
+          <span class="plato-label">TURN TIMER</span>
+          <div id="cfg-timer-row" class="cfg-seg-row">
+            <button type="button" class="cfg-seg" data-timer="0">Off</button>
+            <button type="button" class="cfg-seg" data-timer="15">15s</button>
+            <button type="button" class="cfg-seg" data-timer="30">30s</button>
+            <button type="button" class="cfg-seg" data-timer="45">45s</button>
+            <button type="button" class="cfg-seg" data-timer="60">60s</button>
+          </div>
+        </div>
+        <div class="cfg-section">
+          <span class="plato-label">BOT DIFFICULTY</span>
+          <div id="cfg-bot-row" class="cfg-seg-row">
+            <button type="button" class="cfg-seg" data-bot="0.5">Easy</button>
+            <button type="button" class="cfg-seg" data-bot="0.7">Normal</button>
+            <button type="button" class="cfg-seg" data-bot="0.9">Hard</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plato-btn-pair wide-pair">
+        <button type="button" id="btn-cfg-save" class="btn-plato btn-green">✓ SAVE SETTINGS</button>
+        <button type="button" id="btn-cfg-cancel" class="btn-plato btn-dark">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION DECK CARD VIEWER MODAL -->
+  <div id="deck-viewer-modal" class="modal-backdrop hidden">
+    <div class="glass-card deck-viewer-card">
+      <div class="dv-header">
+        <div>
+          <h3 id="dv-title">Question Deck</h3>
+          <span id="dv-meta" class="muted-light"></span>
+        </div>
+        <div class="dv-actions">
+          <button type="button" id="btn-dv-toggle-ans" class="btn-plato btn-gold btn-sm">👁 SHOW ANSWERS</button>
+          <button type="button" id="btn-dv-close" class="btn-plato btn-blue btn-sm">✕ CLOSE</button>
+        </div>
+      </div>
+      <div id="dv-cards" class="dv-cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- LATEST RELEASE & BUG REPORT MODAL -->
+  <div id="release-modal" class="modal-backdrop hidden">
+    <div class="glass-card release-card">
+      <div class="dv-header">
+        <div>
+          <h3>🏷️ Latest Release &amp; Updates</h3>
+          <span class="muted-light">Updates apply in-place without reinstalling or losing your Question Decks.</span>
+        </div>
+        <button type="button" id="btn-rel-close" class="btn-plato btn-dark btn-sm">✕</button>
+      </div>
+
+      <div class="release-status-box">
+        <div class="release-ver-row">
+          <strong id="rel-title">Grammar: Battleships</strong>
+          <span id="rel-pill" class="release-pill">v1.0.0</span>
+        </div>
+        <div id="rel-notes" class="release-notes">Checking GitHub for the latest release…</div>
+        <div class="release-actions">
+          <button type="button" id="btn-rel-update" class="btn-plato btn-blue btn-sm">🔄 CHECK FOR UPDATES</button>
+          <a id="btn-github-releases" class="btn-plato btn-dark btn-sm" href="https://github.com/AvalonSaberr/Grammar-Battleships" target="_blank" rel="noopener noreferrer">🌐 GITHUB RELEASES</a>
+        </div>
+      </div>
+
+      <div class="release-bug-box">
+        <strong>🐛 Found a Bug or Issue?</strong>
+        <p>For the latest bugs or feedback, please contact the developer on Discord:</p>
+        <a class="btn-plato btn-discord btn-sm full" href="https://discord.com/users/691591353167249408" target="_blank" rel="noopener noreferrer">💬 CONTACT ON DISCORD</a>
+      </div>
+
+      <div class="credits-foot">
+        <button type="button" id="btn-rel-done" class="btn-plato btn-dark">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDITS & ATTRIBUTIONS MODAL -->
+  <div id="credits-modal" class="modal-backdrop hidden">
+    <div class="glass-card credits-card">
+      <div class="dv-header">
+        <div>
+          <h3>📜 Credits &amp; Attributions</h3>
+          <span class="muted-light">Repositories, soundtracks, Plato inspiration, and visual assets powering Grammar: Battleships.</span>
+        </div>
+        <button type="button" id="btn-credits-close" class="btn-plato btn-dark btn-sm">✕</button>
+      </div>
+
+      <div class="credits-grid">
+        <div class="credits-section">
+          <div class="credits-sec-title">🐙 GitHub Repositories &amp; Open-Source</div>
+          <ul class="credits-list">
+            <li>
+              <a class="credits-link" href="https://github.com/AvalonSaberr/Grammar-Battleships" target="_blank" rel="noopener noreferrer">AvalonSaberr/Grammar-Battleships</a>
+              <span>Official game repository &amp; updates</span>
+            </li>
+            <li>
+              <a class="credits-link" href="https://github.com/vitejs/vite" target="_blank" rel="noopener noreferrer">vitejs/vite</a>
+              <span>Frontend build tool &amp; dev server</span>
+            </li>
+            <li>
+              <a class="credits-link" href="https://github.com/websockets/ws" target="_blank" rel="noopener noreferrer">websockets/ws</a>
+              <span>Real-time WebSocket multiplayer server</span>
+            </li>
+            <li>
+              <a class="credits-link" href="https://github.com/catdad/canvas-confetti" target="_blank" rel="noopener noreferrer">catdad/canvas-confetti</a>
+              <span>Victory screen confetti celebration</span>
+            </li>
+            <li>
+              <a class="credits-link" href="https://github.com/nodejs/node" target="_blank" rel="noopener noreferrer">nodejs/node</a>
+              <span>JavaScript server &amp; launcher runtime</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="credits-section">
+          <div class="credits-sec-title">🎵 Soundtracks &amp; Audio</div>
+          <ul class="credits-list">
+            <li>
+              <strong>The Battleship and the Whale</strong>
+              <span>Title, Main Menu, Lobby, Fleet Setup &amp; Post-Game OST</span>
+            </li>
+            <li>
+              <strong>Pirates</strong>
+              <span>Active Naval Battle OST</span>
+            </li>
+            <li>
+              <strong>Procedural Web Audio SFX</strong>
+              <span>Synthesized cannon hits, water splashes, torpedoes, airstrikes, radar pings &amp; quiz chimes</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="credits-section">
+          <div class="credits-sec-title">⚓ Inspiration — Plato</div>
+          <ul class="credits-list">
+            <li>
+              <a class="credits-link" href="https://platoapp.com" target="_blank" rel="noopener noreferrer">Plato — Sea Battle</a>
+              <span>Inspired the ocean battle aesthetic, 10×10 fleet deployment, top VS match header, coin toss, and quick chat dock</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="credits-section">
+          <div class="credits-sec-title">🎨 Visual Assets &amp; Artwork</div>
+          <ul class="credits-list">
+            <li>
+              <strong>Custom SVG Fleet &amp; Fighter Jet</strong>
+              <span>Top-down Carrier, Battleship, Cruiser, Destroyer, Patrol Boat &amp; Airstrike jet artwork</span>
+            </li>
+            <li>
+              <strong>Ocean Scenery &amp; Naval Emblem</strong>
+              <span>Corner island SVGs, animated water caustics, and the Grammar: Battleships logo &amp; app icon</span>
+            </li>
+            <li>
+              <strong>Combat VFX &amp; UI Icons</strong>
+              <span>CSS explosion, shockwave &amp; splash animations plus standard Unicode emoji icons</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="credits-foot">
+        <button type="button" id="btn-credits-done" class="btn-plato btn-blue">✓ CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2ND PLAYER MOBILE QR CODE MODAL -->
+  <div id="qr-modal" class="modal-backdrop hidden">
+    <div class="glass-card center qr-modal-card">
+      <div class="dv-header">
+        <div>
+          <h3>📱 2nd Player Mobile Link</h3>
+          <span class="muted-light">Scan with iPhone or Android camera to play online!</span>
+        </div>
+        <button type="button" id="btn-qr-close" class="btn-plato btn-dark btn-sm">✕</button>
+      </div>
+      <div id="qr-modal-box" class="qr-box qr-box-lg"></div>
+      <a id="qr-modal-url" class="p2-link-url" href="#" target="_blank" rel="noopener noreferrer"></a>
+      <p class="muted-light" style="font-size:0.86rem">Make sure the 2nd device is on the same Wi-Fi (or open this public link anywhere).</p>
+      <div class="plato-btn-pair wide-pair">
+        <button type="button" id="btn-qr-copy" class="btn-plato btn-blue">📋 COPY LINK</button>
+        <button type="button" id="btn-qr-done" class="btn-plato btn-dark">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
