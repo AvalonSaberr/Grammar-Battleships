@@ -1,7 +1,6 @@
 {
   "name": "grammar-battleships",
   "version": "1.0.0",
-  "description": "Online multiplayer grammar battleships",
   "homepage": "https://github.com/AvalonSaberr/Grammar-Battleships",
   "repository": {
     "type": "git",

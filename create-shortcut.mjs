@@ -43,7 +43,6 @@ $sc = $ws.CreateShortcut($lnkPath)
 $sc.TargetPath = $env:GB_TARGET
 $sc.WorkingDirectory = $env:GB_ROOT
 $sc.IconLocation = $env:GB_ICON
-$sc.Description = 'Launch Grammar: Battleships (App Window or Web Browser)'
 $sc.Save()
 Write-Output "CREATED:$lnkPath"
 `;
@@ -102,7 +101,6 @@ function createLinuxShortcut() {
     '[Desktop Entry]',
     'Type=Application',
     'Name=Grammar: Battleships',
-    'Comment=Online multiplayer Parts of Speech Battleships game',
     `Path=${ROOT}`,
     `Exec="${startSh}"`,
     `Icon=${iconSvg}`,
