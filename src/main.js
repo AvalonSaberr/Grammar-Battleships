@@ -1194,6 +1194,23 @@ $('btn-menu-surrender').onclick = () => {
 $('btn-menu-leave').onclick = leaveRoom;
 $('menu-modal').onclick = e => { if (e.target === $('menu-modal')) $('menu-modal').classList.add('hidden'); };
 
+/* ---------- How-to-Play Tutorial Modal ---------- */
+function openTutorial() {
+  sfx.tap();
+  $('menu-modal').classList.add('hidden');
+  $('tutorial-modal').classList.remove('hidden');
+}
+function closeTutorial() {
+  sfx.tap();
+  $('tutorial-modal').classList.add('hidden');
+}
+$('btn-splash-tutorial').onclick = openTutorial;
+$('btn-open-tutorial').onclick = openTutorial;
+$('btn-menu-tutorial').onclick = openTutorial;
+$('btn-tut-close').onclick = closeTutorial;
+$('btn-tut-done').onclick = closeTutorial;
+$('tutorial-modal').onclick = e => { if (e.target === $('tutorial-modal')) closeTutorial(); };
+
 /* ---------- Credits & Attributions Modal ---------- */
 function openCredits() {
   sfx.tap();
@@ -1211,6 +1228,7 @@ $('btn-credits-done').onclick = closeCredits;
 $('credits-modal').onclick = e => { if (e.target === $('credits-modal')) closeCredits(); };
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (!$('tutorial-modal').classList.contains('hidden')) closeTutorial();
     if (!$('qr-modal').classList.contains('hidden')) closeQrModal();
     if (!$('over-cinematic').classList.contains('hidden')) hideOverCinematic();
     if (!$('credits-modal').classList.contains('hidden')) closeCredits();
@@ -1986,6 +2004,7 @@ function syncMapTabs() {
   $('view-enemy-map').classList.toggle('hidden', !isEnemy);
   $('view-own-map').classList.toggle('hidden', isEnemy);
   if (!isEnemy) $('target-readout').textContent = 'YOUR FLEET';
+  if (S && S.phase === 'battle') renderTurnNavigation();
 }
 
 function fmtClock(ms) {
@@ -2066,6 +2085,76 @@ function syncMobilePhaseScroll() {
   }
 }
 
+function renderTurnNavigation() {
+  const bar = $('turn-nav-bar');
+  if (!bar || !S || S.phase !== 'battle') {
+    if (bar) bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden', 'phase-answer', 'phase-aim', 'phase-wait');
+
+  const mine = isMyTurn();
+  const answering = mine && S.turnPhase === 'question';
+  const aiming = mine && S.turnPhase === 'aim';
+  const isMobile = window.innerWidth <= 960;
+  const inv = (S.me && S.me.inv) || {};
+  const puRules = (S.settings && S.settings.powerups) || {};
+  const usablePowerups = ['scout', 'radar', 'torpedo', 'missile', 'airstrike']
+    .reduce((sum, k) => sum + (puRules[k] === false ? 0 : (inv[k] || 0)), 0);
+
+  const arrow = $('tn-arrow');
+  const msg = $('tn-msg');
+  const s1 = $('tn-step-1');
+  const s2 = $('tn-step-2');
+  const puChip = $('tn-pu-chip');
+
+  s1.classList.remove('active', 'done');
+  s2.classList.remove('active', 'done');
+
+  if (answering) {
+    bar.classList.add('phase-answer');
+    arrow.textContent = isMobile ? '⬇' : '⬅';
+    msg.textContent = isMobile
+      ? 'YOUR TURN — Answer the Question Card below!'
+      : 'YOUR TURN — Answer the Question Card on the left!';
+    s1.classList.add('active');
+    puChip.classList.add('hidden');
+  } else if (aiming) {
+    bar.classList.add('phase-aim');
+    arrow.textContent = '⬇';
+    msg.textContent = L.mapTab !== 'enemy'
+      ? 'WEAPONS ARMED — Switch to Enemy Waters & tap to fire!'
+      : 'WEAPONS ARMED — Tap any square on Enemy Waters to fire!';
+    s1.classList.add('done');
+    s2.classList.add('active');
+    puChip.classList.toggle('hidden', usablePowerups === 0);
+    if (usablePowerups > 0) {
+      puChip.textContent = `✨ ${usablePowerups} Power-Up${usablePowerups === 1 ? '' : 's'} Ready`;
+    }
+  } else {
+    bar.classList.add('phase-wait');
+    arrow.textContent = '⏳';
+    msg.textContent = `${S.names[S.current] || 'Opponent'}'s Turn — Standby or watch Your Fleet`;
+    puChip.classList.add('hidden');
+  }
+
+  $('quiz-nav-cue')?.classList.toggle('hidden', !answering);
+  $('map-nav-cue')?.classList.toggle('hidden', !aiming);
+  $('inv-nav-cue')?.classList.toggle('hidden', !(aiming && usablePowerups > 0));
+  $('tab-enemy-map')?.classList.toggle('tab-attention', aiming && L.mapTab !== 'enemy');
+}
+
+$('turn-nav-bar').onclick = () => {
+  if (!S || S.phase !== 'battle' || !isMyTurn()) return;
+  sfx.tap();
+  if (S.turnPhase === 'question') {
+    $('quiz-window')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else if (S.turnPhase === 'aim') {
+    if (L.mapTab !== 'enemy') { L.mapTab = 'enemy'; syncMapTabs(); }
+    $('map-window')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+};
+
 function renderBattle() {
   $('opp-dc').classList.toggle('hidden', S.oppConnected);
   const answering = isMyTurn() && S.turnPhase === 'question';
@@ -2076,6 +2165,7 @@ function renderBattle() {
   $('inventory-window').classList.toggle('window-active', aiming);
 
   syncMapTabs();
+  renderTurnNavigation();
   renderTurnTimer();
   renderBattleBanner();
   renderBattleBoards();

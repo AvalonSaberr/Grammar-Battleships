@@ -3204,3 +3204,444 @@ a.btn-plato { text-decoration: none; display: inline-flex; align-items: center; 
   .p2-link-actions { grid-template-columns: 1fr 1fr; }
   .p2-link-actions #btn-p2-share { grid-column: span 2; }
 }
+
+/* =====================================================================
+ * SHORT TUTORIAL SECTION (HOME STRIP + HOW-TO-PLAY MODAL)
+ * ===================================================================== */
+.tutorial-strip {
+  margin-top: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  background: rgba(7, 22, 38, 0.8);
+  border: 1.5px solid rgba(135, 214, 255, 0.36);
+  border-radius: 999px;
+  padding: 5px 8px 5px 14px;
+  box-shadow: 0 8px 22px rgba(2, 14, 28, 0.4);
+  max-width: 100%;
+}
+.tut-steps-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.tut-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #e6f5ff;
+  white-space: nowrap;
+}
+.tut-chip strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe066, #f59e0b);
+  color: #16222e;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.tut-sep {
+  color: rgba(145, 215, 255, 0.65);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.tut-open-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  background: linear-gradient(180deg, #49aefb, #247ed0);
+  color: #ffffff;
+  border: 1.5px solid #a8e0ff;
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.1s, filter 0.15s;
+}
+.tut-open-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.tut-open-btn:active { transform: translateY(1px); }
+
+/* How to Play Modal */
+.tutorial-card {
+  max-width: 56rem;
+  width: 100%;
+  max-height: 88dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tut-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tut-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: rgba(6, 18, 32, 0.78);
+  border: 1.5px solid rgba(140, 212, 255, 0.32);
+  border-radius: 14px;
+  padding: 13px 14px;
+  text-align: left;
+}
+.tut-step-num {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #16222e;
+  background: linear-gradient(180deg, #ffe680, #f59e0b);
+  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.45);
+}
+.tut-step-body strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+.tut-step-body p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.42;
+  color: #cde8fc;
+}
+.tut-step-body b { color: #ffe680; }
+
+.tut-ladder {
+  background: rgba(6, 18, 32, 0.78);
+  border: 1.5px solid rgba(255, 213, 79, 0.38);
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tut-ladder-title {
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #ffe680;
+}
+.tut-ladder-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.tut-pu-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(20, 52, 82, 0.86);
+  border: 1.5px solid rgba(135, 210, 255, 0.36);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #eaf6ff;
+}
+.tut-pu-badge b { color: #ffe066; }
+.tut-pu-badge em { font-style: normal; color: #a8d9f8; font-weight: 700; }
+
+/* =====================================================================
+ * LIVE TURN NAVIGATION INDICATORS (BLIPPING, ARROWS & STEP TRACKER)
+ * ===================================================================== */
+.turn-nav-bar {
+  width: 100%;
+  font: inherit;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 2px solid rgba(135, 214, 255, 0.45);
+  background: rgba(8, 24, 42, 0.9);
+  cursor: pointer;
+  flex-shrink: 0;
+  text-align: left;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+.turn-nav-bar:hover { filter: brightness(1.06); }
+.turn-nav-bar:active { transform: scale(0.995); }
+
+.turn-nav-bar.phase-answer {
+  background: linear-gradient(90deg, rgba(24, 78, 128, 0.96) 0%, rgba(12, 42, 74, 0.95) 60%, rgba(10, 30, 52, 0.94) 100%);
+  border-color: #7cd6ff;
+  box-shadow: 0 0 0 2px rgba(74, 184, 255, 0.28), 0 6px 18px rgba(0, 0, 0, 0.36);
+  animation: navBarPulseBlue 1.8s ease-in-out infinite;
+}
+.turn-nav-bar.phase-aim {
+  background: linear-gradient(90deg, rgba(26, 92, 44, 0.96) 0%, rgba(16, 62, 42, 0.95) 60%, rgba(10, 34, 40, 0.94) 100%);
+  border-color: #9be858;
+  box-shadow: 0 0 0 2px rgba(139, 195, 74, 0.32), 0 6px 18px rgba(0, 0, 0, 0.36);
+  animation: navBarPulseGreen 1.5s ease-in-out infinite;
+}
+.turn-nav-bar.phase-wait {
+  background: rgba(7, 20, 34, 0.82);
+  border-color: rgba(140, 195, 235, 0.28);
+  cursor: default;
+  animation: none;
+}
+
+@keyframes navBarPulseBlue {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(90, 196, 255, 0.3), 0 6px 18px rgba(0, 0, 0, 0.36); }
+  50%      { box-shadow: 0 0 0 5px rgba(90, 196, 255, 0.14), 0 0 22px rgba(72, 188, 255, 0.42); }
+}
+@keyframes navBarPulseGreen {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(155, 232, 88, 0.36), 0 6px 18px rgba(0, 0, 0, 0.36); }
+  50%      { box-shadow: 0 0 0 6px rgba(155, 232, 88, 0.14), 0 0 24px rgba(155, 232, 88, 0.48); }
+}
+
+.tn-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+/* Radar Sonar Blip Dot */
+.tn-blip {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #64d2ff;
+  flex-shrink: 0;
+}
+.turn-nav-bar.phase-answer .tn-blip {
+  background: #ffd54f;
+  box-shadow: 0 0 10px rgba(255, 213, 79, 0.9);
+}
+.turn-nav-bar.phase-aim .tn-blip {
+  background: #9be858;
+  box-shadow: 0 0 10px rgba(155, 232, 88, 0.95);
+}
+.turn-nav-bar.phase-wait .tn-blip {
+  background: #7c9bb5;
+  box-shadow: none;
+}
+.turn-nav-bar:not(.phase-wait) .tn-blip::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  color: #ffe066;
+  animation: blipRing 1.35s cubic-bezier(0.15, 0.75, 0.35, 1) infinite;
+}
+.turn-nav-bar.phase-aim .tn-blip::after { color: #b7ff75; }
+@keyframes blipRing {
+  0%   { transform: scale(0.6); opacity: 0.95; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+
+/* Bouncing Directional Arrow */
+.tn-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #ffe680;
+  flex-shrink: 0;
+}
+.turn-nav-bar.phase-answer .tn-arrow { animation: arrowNudgeLeft 0.9s ease-in-out infinite; }
+.turn-nav-bar.phase-aim .tn-arrow    { animation: arrowNudgeDown 0.85s ease-in-out infinite; color: #c7ff8c; }
+.turn-nav-bar.phase-wait .tn-arrow   { animation: none; color: #9abbd6; }
+
+@keyframes arrowNudgeLeft {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(-5px); }
+}
+@keyframes arrowNudgeDown {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(4px); }
+}
+
+.tn-msg {
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+}
+.turn-nav-bar.phase-wait .tn-msg { color: #b7d7ee; font-weight: 800; }
+
+.tn-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tn-step {
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #a9cce4;
+}
+.tn-step.active {
+  background: linear-gradient(180deg, #ffe066, #f59e0b);
+  border-color: #fff3b0;
+  color: #16222e;
+  box-shadow: 0 0 12px rgba(255, 213, 79, 0.55);
+}
+.tn-step.done {
+  background: rgba(139, 195, 74, 0.28);
+  border-color: rgba(155, 232, 88, 0.65);
+  color: #dcffb0;
+}
+.tn-step-sep { color: rgba(180, 224, 255, 0.55); font-size: 0.76rem; }
+.tn-pu-chip {
+  font-size: 0.74rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 206, 58, 0.25);
+  border: 1.5px solid #ffd54f;
+  color: #fff3b0;
+  animation: puChipPulse 1.3s ease-in-out infinite;
+}
+@keyframes puChipPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+/* Active Window Header Blip + Bouncing Arrow Cue */
+.win-hdr-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.nav-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  background: linear-gradient(180deg, #ffe066, #f59e0b);
+  color: #16222e;
+  box-shadow: 0 0 12px rgba(255, 213, 79, 0.65);
+  white-space: nowrap;
+}
+.nav-cue-fire {
+  background: linear-gradient(180deg, #a7ec5b, #6eb229);
+  color: #0e1e08;
+  box-shadow: 0 0 14px rgba(155, 232, 88, 0.7);
+}
+.nav-cue-gold {
+  background: rgba(255, 206, 58, 0.26);
+  border: 1.5px solid #ffd54f;
+  color: #fff2a6;
+  box-shadow: 0 0 10px rgba(255, 213, 79, 0.35);
+}
+.nav-cue-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: cueDotBlink 0.9s ease-in-out infinite;
+}
+.nav-cue-arrow {
+  display: inline-block;
+  animation: arrowNudgeDown 0.8s ease-in-out infinite;
+}
+@keyframes cueDotBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.28; transform: scale(0.7); }
+}
+
+/* Enhanced Active Window Breathing Glow & Enemy Tab Attention Pulse */
+.game-window.window-active {
+  animation: activeWinGlow 2.1s ease-in-out infinite;
+}
+#map-window.window-active {
+  border-color: #9be858;
+  animation-name: activeMapGlow;
+}
+@keyframes activeWinGlow {
+  0%, 100% { box-shadow: 0 0 0 2.5px rgba(74, 184, 255, 0.36), 0 18px 44px rgba(2, 16, 30, 0.58); }
+  50%      { box-shadow: 0 0 0 5px rgba(116, 212, 255, 0.55), 0 0 28px rgba(74, 184, 255, 0.36); }
+}
+@keyframes activeMapGlow {
+  0%, 100% { box-shadow: 0 0 0 2.5px rgba(155, 232, 88, 0.4), 0 18px 44px rgba(2, 16, 30, 0.58); }
+  50%      { box-shadow: 0 0 0 5.5px rgba(155, 232, 88, 0.65), 0 0 30px rgba(139, 195, 74, 0.42); }
+}
+
+.map-tab.tab-attention {
+  border-color: #ffe066;
+  background: linear-gradient(180deg, #ffca28, #e69d00);
+  color: #16222e;
+  animation: tabAttentionPulse 1s ease-in-out infinite;
+}
+@keyframes tabAttentionPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 213, 79, 0.75); }
+  50%      { transform: scale(1.04); box-shadow: 0 0 0 6px rgba(255, 213, 79, 0); }
+}
+
+/* Pulsing Your-Turn Pill in Top VS Header */
+#slot-me.active #turn-me {
+  animation: myTurnHeaderPulse 1.5s ease-in-out infinite;
+}
+@keyframes myTurnHeaderPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(100, 210, 255, 0.65); }
+  50%      { box-shadow: 0 0 0 6px rgba(100, 210, 255, 0); }
+}
+
+@media (min-width: 961px) {
+  #screen-home .tutorial-strip { margin-top: 0.42rem; padding: 4px 7px 4px 12px; }
+  #screen-home .tut-chip { font-size: 0.78rem; }
+  #screen-turn .turn-nav-bar { padding: 4px 12px; border-radius: 10px; }
+  #screen-turn .tn-msg { font-size: clamp(12.5px, 0.92vw, 16px); }
+  #screen-turn .tn-step, #screen-turn .tn-pu-chip { font-size: clamp(10.5px, 0.74vw, 13px); padding: 2px 9px; }
+}
+
+@media (max-width: 960px) {
+  .tutorial-strip {
+    border-radius: 14px;
+    padding: 8px 10px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .tut-steps-inline { gap: 4px 6px; justify-content: flex-start; }
+  .tut-chip { font-size: 0.74rem; }
+  .tut-sep { display: none; }
+  .tut-grid { grid-template-columns: 1fr; }
+  .turn-nav-bar {
+    padding: 6px 10px;
+    margin-bottom: 0.45rem;
+    gap: 6px;
+  }
+  .tn-msg { font-size: 0.82rem; }
+  .tn-steps { width: 100%; justify-content: flex-start; }
+  .turn-nav-bar.phase-answer .tn-arrow { animation-name: arrowNudgeDown; }
+}
