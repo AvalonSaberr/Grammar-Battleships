@@ -2000,22 +2000,13 @@ function fmtClock(ms) {
 let lastTickKey = '';
 function renderTurnTimer() {
   const now = nowServer();
-  const clockEl = $('match-clock');
   const elapsedBox = $('battle-elapsed-box');
   const elapsedTimeEl = $('battle-elapsed-time');
-  const hasBattleClock = !!(S && S.battleStartedAt && (S.phase === 'battle' || S.phase === 'over'));
+  const hasBattleClock = !!(S && S.battleStartedAt && S.phase === 'battle');
   const elapsedStr = hasBattleClock ? fmtClock((S.battleEndedAt || now) - S.battleStartedAt) : '00:00';
 
-  if (clockEl) {
-    if (hasBattleClock) {
-      clockEl.textContent = `🕒 ${elapsedStr}`;
-      clockEl.classList.remove('hidden');
-    } else {
-      clockEl.classList.add('hidden');
-    }
-  }
   if (elapsedBox && elapsedTimeEl) {
-    elapsedBox.classList.toggle('hidden', !(S && S.phase === 'battle' && S.battleStartedAt));
+    elapsedBox.classList.toggle('hidden', !hasBattleClock);
     elapsedTimeEl.textContent = elapsedStr;
   }
 
