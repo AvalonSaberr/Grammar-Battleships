@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Battleships">
   <meta name="format-detection" content="telephone=no">
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-  <link rel="icon" href="/icon.ico" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
+  <link rel="icon" href="/icon.ico?v=2" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png?v=2">
   <link rel="manifest" href="/manifest.webmanifest">
   <title>Grammar: Battleships</title>
 </head>
@@ -123,7 +123,7 @@
         <div class="home-hero">
           <div class="brand-badge">⚓ ONLINE MULTIPLAYER SEA BATTLE</div>
           <div class="home-title-row">
-            <img class="home-logo" src="/icon.svg" alt="Grammar: Battleships logo">
+            <img class="home-logo" src="/icon-192.png?v=2" alt="Grammar: Battleships logo">
             <h1 class="home-title">Grammar: <span>Battleships</span></h1>
           </div>
           <p class="home-sub">Outsmart your opponent with parts of speech to unlock naval power-up cards!</p>
@@ -139,7 +139,10 @@
               <span class="tut-sep" aria-hidden="true">➜</span>
               <span class="tut-chip"><strong>4</strong> 🏆 Sink All Ships</span>
             </div>
-            <button type="button" id="btn-open-tutorial" class="tut-open-btn">📖 Tutorial</button>
+            <div class="tut-strip-btns">
+              <button type="button" id="btn-open-demo" class="tut-open-btn tut-demo-btn">🎮 Play Demo</button>
+              <button type="button" id="btn-open-tutorial" class="tut-open-btn">📖 Guide</button>
+            </div>
           </div>
         </div>
 
@@ -958,30 +961,6 @@
         </div>
       </div>
 
-      <!-- SHORT GAMEPLAY WALKTHROUGH (1-TURN EXAMPLE) -->
-      <div class="tut-gameplay">
-        <div class="tut-gameplay-title">🎮 SHORT GAMEPLAY WALKTHROUGH</div>
-        <div class="tut-gameplay-flow">
-          <div class="tut-gp-step gp-yours">
-            <span class="tut-gp-tag tag-green">● GREEN = YOUR TURN</span>
-            <strong>Step 1 · Answer the Question Card</strong>
-            <span>Example: Pick the adverb in <em>"The ship sailed swiftly."</em> → <b>swiftly ✓</b></span>
-          </div>
-          <div class="tut-gp-arrow" aria-hidden="true">➜</div>
-          <div class="tut-gp-step gp-yours">
-            <span class="tut-gp-tag tag-green">● GREEN = ARMED</span>
-            <strong>Step 2 · Strike Enemy Waters</strong>
-            <span>Tap a square (or equip a Power-Up Card!) → <b>💥 Hit!</b> or <b>💦 Miss</b></span>
-          </div>
-          <div class="tut-gp-arrow" aria-hidden="true">➜</div>
-          <div class="tut-gp-step gp-opp">
-            <span class="tut-gp-tag tag-red">● RED = OPPONENT</span>
-            <strong>Step 3 · Defend &amp; Watch</strong>
-            <span>When the bar turns <b class="tut-red">RED</b>, switch to <b>🚢 Your Fleet</b> to watch incoming fire!</span>
-          </div>
-        </div>
-      </div>
-
       <div class="tut-ladder">
         <div class="tut-ladder-title">🔥 STREAK POWER-UP CARDS</div>
         <div class="tut-ladder-row">
@@ -993,9 +972,41 @@
         </div>
       </div>
 
-      <div class="credits-foot">
-        <button type="button" id="btn-tut-done" class="btn-plato btn-green">✓ GOT IT — READY TO SAIL!</button>
+      <div class="plato-btn-pair wide-pair" style="margin-top:4px">
+        <button type="button" id="btn-tut-start-demo" class="btn-plato btn-green">🎮 PLAY DEMO TUTORIAL</button>
+        <button type="button" id="btn-tut-done" class="btn-plato btn-dark">CLOSE</button>
       </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PLAYABLE SHORT DEMO GAMEPLAY TUTORIAL MODAL -->
+  <div id="demo-modal" class="modal-backdrop hidden">
+    <div class="glass-card demo-card">
+      <div class="dv-header">
+        <div>
+          <h3>🎮 Interactive Demo Tutorial</h3>
+          <span id="demo-subtitle" class="muted-light">Try a quick 30-second mini-battle to learn ships, questions, and power-ups!</span>
+        </div>
+        <button type="button" id="btn-demo-close" class="btn-plato btn-dark btn-sm">✕</button>
+      </div>
+
+      <div class="demo-progress" aria-label="Demo tutorial steps">
+        <span id="demo-st-1" class="demo-pill active">1. Rotate Ship</span>
+        <span class="tn-step-sep">▸</span>
+        <span id="demo-st-2" class="demo-pill">2. Answer Question</span>
+        <span class="tn-step-sep">▸</span>
+        <span id="demo-st-3" class="demo-pill">3. Aim &amp; Sink</span>
+        <span class="tn-step-sep">▸</span>
+        <span id="demo-st-4" class="demo-pill">4. Victory!</span>
+      </div>
+
+      <div id="demo-beacon" class="quiz-turn-beacon is-yours">
+        <span class="qtb-dot" aria-hidden="true"></span>
+        <span id="demo-beacon-text">STEP 1 — TAP THE SHIP OR ROTATE BUTTON TO TURN IT 90°!</span>
+        <span class="qtb-arrow" aria-hidden="true">▼</span>
+      </div>
+
+      <div id="demo-stage" class="demo-stage"></div>
     </div>
   </div>
 
