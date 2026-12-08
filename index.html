@@ -69,6 +69,8 @@
       </div>
       <button id="btn-splash-play" class="btn-plato btn-green btn-xl splash-play hidden">▶ PLAY NOW</button>
       <div class="splash-update-row">
+        <button type="button" id="btn-splash-tutorial" class="splash-update-link">📖 How to Play</button>
+        <span class="splash-update-sep" aria-hidden="true">·</span>
         <button type="button" id="btn-open-release" class="splash-update-link">🏷️ Latest Release</button>
         <span class="splash-update-sep" aria-hidden="true">·</span>
         <button type="button" id="btn-splash-credits" class="splash-update-link">📜 Credits</button>
@@ -127,6 +129,20 @@
             <h1 class="home-title">Grammar: <span>Battleships</span></h1>
           </div>
           <p class="home-sub">Outsmart your opponent with parts of speech to unlock naval power-up cards!</p>
+
+          <!-- SHORT QUICK-START TUTORIAL STRIP -->
+          <div id="home-tutorial-strip" class="tutorial-strip" aria-label="Quick How to Play guide">
+            <div class="tut-steps-inline">
+              <span class="tut-chip"><strong>1</strong> 🚢 Deploy &amp; Rotate</span>
+              <span class="tut-sep" aria-hidden="true">➜</span>
+              <span class="tut-chip"><strong>2</strong> 🃏 Answer Grammar</span>
+              <span class="tut-sep" aria-hidden="true">➜</span>
+              <span class="tut-chip"><strong>3</strong> 🎯 Fire &amp; Power-Ups</span>
+              <span class="tut-sep" aria-hidden="true">➜</span>
+              <span class="tut-chip"><strong>4</strong> 🏆 Sink All Ships</span>
+            </div>
+            <button type="button" id="btn-open-tutorial" class="tut-open-btn">📖 Tutorial</button>
+          </div>
         </div>
 
         <div class="home-grid">
@@ -425,12 +441,30 @@
           </div>
         </div>
 
+        <!-- LIVE TURN NAVIGATION INDICATOR (blips, bouncing arrows & 2-step tracker) -->
+        <button type="button" id="turn-nav-bar" class="turn-nav-bar hidden" aria-live="polite" title="Jump to your active turn panel">
+          <span class="tn-left">
+            <span class="tn-blip" aria-hidden="true"></span>
+            <span id="tn-arrow" class="tn-arrow" aria-hidden="true">➜</span>
+            <span id="tn-msg" class="tn-msg">YOUR TURN — Answer the Question Card!</span>
+          </span>
+          <span class="tn-steps" aria-hidden="true">
+            <span id="tn-step-1" class="tn-step active">1. Answer</span>
+            <span class="tn-step-sep">▸</span>
+            <span id="tn-step-2" class="tn-step">2. Aim &amp; Fire</span>
+            <span id="tn-pu-chip" class="tn-pu-chip hidden">✨ Power-Up Ready</span>
+          </span>
+        </button>
+
         <div class="dual-windows battle-windows">
           <!-- LEFT WINDOW: Dedicated Question Cards & Instant Feedback -->
           <div class="game-window left-window" id="quiz-window">
             <div class="win-header">
               <span class="win-title" id="quiz-win-title">🃏 QUESTION CARD</span>
-              <span class="win-pill" id="quiz-win-badge">PARTS OF SPEECH</span>
+              <span class="win-hdr-badges">
+                <span id="quiz-nav-cue" class="nav-cue hidden"><span class="nav-cue-dot"></span>ANSWER <span class="nav-cue-arrow">▼</span></span>
+                <span class="win-pill" id="quiz-win-badge">PARTS OF SPEECH</span>
+              </span>
             </div>
 
             <div class="win-body quiz-win-body">
@@ -446,6 +480,7 @@
                 <button type="button" id="tab-own-map" class="map-tab">🚢 Your Fleet</button>
               </div>
               <div class="map-hdr-right">
+                <span id="map-nav-cue" class="nav-cue nav-cue-fire hidden"><span class="nav-cue-dot"></span>FIRE <span class="nav-cue-arrow">▼</span></span>
                 <span id="turn-timer" class="timer-pill hidden">⏱ 30s</span>
                 <div id="target-readout" class="target-readout">TARGET: --</div>
               </div>
@@ -494,7 +529,10 @@
           <div class="game-window inventory-window" id="inventory-window">
             <div class="win-header inv-header">
               <span class="win-title">🎒 INVENTORY</span>
-              <span class="win-pill" id="inv-ready-badge">CANNON READY</span>
+              <span class="win-hdr-badges">
+                <span id="inv-nav-cue" class="nav-cue nav-cue-gold hidden"><span class="nav-cue-dot"></span>READY <span class="nav-cue-arrow">▼</span></span>
+                <span class="win-pill" id="inv-ready-badge">CANNON READY</span>
+              </span>
             </div>
             <div class="win-body inv-body">
               <div class="inv-top-controls">
@@ -630,6 +668,7 @@
       <button id="btn-mute" class="btn-plato btn-dark full">🔊 Sound FX: ON</button>
       <button id="btn-show-log" class="btn-plato btn-dark full">📜 Battle Log</button>
       <div id="menu-log" class="menu-log hidden"></div>
+      <button id="btn-menu-tutorial" type="button" class="btn-plato btn-dark full">📖 How to Play</button>
       <button id="btn-menu-credits" type="button" class="btn-plato btn-dark full">🏅 Credits &amp; Licenses</button>
       <button id="btn-menu-surrender" type="button" class="btn-plato btn-gold full hidden">🏳️ Surrender Battle</button>
       <button id="btn-menu-leave" class="btn-plato btn-red full">Leave Match</button>
@@ -867,6 +906,65 @@
 
       <div class="credits-foot">
         <button type="button" id="btn-credits-done" class="btn-plato btn-blue">✓ CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHORT HOW-TO-PLAY TUTORIAL MODAL -->
+  <div id="tutorial-modal" class="modal-backdrop hidden">
+    <div class="glass-card tutorial-card">
+      <div class="dv-header">
+        <div>
+          <h3>📖 How to Play Grammar: Battleships</h3>
+          <span class="muted-light">Master parts of speech to arm your cannons, unlock power-ups, and sink the enemy fleet!</span>
+        </div>
+        <button type="button" id="btn-tut-close" class="btn-plato btn-dark btn-sm">✕</button>
+      </div>
+
+      <div class="tut-grid">
+        <div class="tut-step-card">
+          <div class="tut-step-num">1</div>
+          <div class="tut-step-body">
+            <strong>🚢 Deploy Your Fleet</strong>
+            <p>Drag ships onto your 10×10 ocean grid. Tap a ship or use the <b>🔄 Rotate</b> button (or <b>R</b>) to turn it 90°, pick a Question Deck, and press <b>✓ Ready</b>.</p>
+          </div>
+        </div>
+        <div class="tut-step-card">
+          <div class="tut-step-num">2</div>
+          <div class="tut-step-body">
+            <strong>🃏 Answer to Arm Weapons</strong>
+            <p>On your turn, answer the Parts of Speech card before the timer runs out. Correct answers arm your weapons; wrong answers skip your turn and show the grammar rule.</p>
+          </div>
+        </div>
+        <div class="tut-step-card">
+          <div class="tut-step-num">3</div>
+          <div class="tut-step-body">
+            <strong>🎯 Aim, Rotate &amp; Fire</strong>
+            <p>Pick Cannon or any unlocked Power-Up Card and fire on <b>Enemy Waters</b>. On iOS/Android, tap once to preview area power-ups (and tap <b>🔄 Rotate</b> for Torpedo/Airstrike), then tap again to launch!</p>
+          </div>
+        </div>
+        <div class="tut-step-card">
+          <div class="tut-step-num">4</div>
+          <div class="tut-step-body">
+            <strong>🏆 Build Streaks &amp; Win</strong>
+            <p>Answer multiple questions in a row to build a streak and unlock special naval cards. Sink every enemy ship first to claim <b>Victory</b>!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tut-ladder">
+        <div class="tut-ladder-title">🔥 STREAK POWER-UP CARDS</div>
+        <div class="tut-ladder-row">
+          <span class="tut-pu-badge"><b>2×</b> 🔎 Scout <em>(Free 5-cell +)</em></span>
+          <span class="tut-pu-badge"><b>3×</b> 📡 Radar <em>(Free 3×3 count)</em></span>
+          <span class="tut-pu-badge"><b>4×</b> ⚓ Torpedo <em>(4-cell line)</em></span>
+          <span class="tut-pu-badge"><b>5×</b> 🚀 Missile <em>(3×3 blast)</em></span>
+          <span class="tut-pu-badge"><b>6×</b> ✈️ Airstrike <em>(Full row/col)</em></span>
+        </div>
+      </div>
+
+      <div class="credits-foot">
+        <button type="button" id="btn-tut-done" class="btn-plato btn-green">✓ GOT IT — READY TO SAIL!</button>
       </div>
     </div>
   </div>
