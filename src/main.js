@@ -1210,6 +1210,287 @@ $('btn-tut-close').onclick = closeTutorial;
 $('btn-tut-done').onclick = closeTutorial;
 $('tutorial-modal').onclick = e => { if (e.target === $('tutorial-modal')) closeTutorial(); };
 
+/* ---------- Interactive Playable Short Demo Gameplay Tutorial ---------- */
+const DEMO_ENEMY_CELLS = [[2, 1], [2, 2], [2, 3]];
+let demoState = null;
+let demoOppTimer = null;
+
+function openDemo() {
+  clearTimeout(demoOppTimer);
+  sfx.tap();
+  $('tutorial-modal').classList.add('hidden');
+  $('menu-modal').classList.add('hidden');
+  demoState = {
+    step: 1,
+    shipHoriz: true,
+    rotatedOnce: false,
+    qMsg: null,
+    weapon: 'torpedo',
+    torpHoriz: true,
+    shots: new Set(),
+    oppTurn: false,
+    note: '',
+    sunk: false
+  };
+  $('demo-modal').classList.remove('hidden');
+  renderDemo();
+}
+
+function closeDemo() {
+  clearTimeout(demoOppTimer);
+  sfx.tap();
+  $('demo-modal').classList.add('hidden');
+}
+
+function demoTargets(r, c) {
+  if (demoState.weapon === 'torpedo') {
+    const out = [];
+    const startC = Math.max(0, Math.min(2, c - 1));
+    const startR = Math.max(0, Math.min(2, r - 1));
+    for (let i = 0; i < 3; i++) out.push(demoState.torpHoriz ? [r, startC + i] : [startR + i, c]);
+    return out;
+  }
+  return [[r, c]];
+}
+
+function renderDemo() {
+  const ds = demoState;
+  if (!ds) return;
+  const stage = $('demo-stage');
+  const beacon = $('demo-beacon');
+  const beaconTxt = $('demo-beacon-text');
+
+  for (let i = 1; i <= 4; i++) {
+    const pill = $('demo-st-' + i);
+    if (!pill) continue;
+    pill.classList.toggle('active', ds.step === i);
+    pill.classList.toggle('done', ds.step > i);
+  }
+
+  beacon.classList.remove('is-yours', 'is-opp');
+  stage.innerHTML = '';
+
+  // STEP 1: Interactive Ship Placement & Rotate
+  if (ds.step === 1) {
+    beacon.classList.add('is-yours');
+    beaconTxt.textContent = ds.rotatedOnce
+      ? 'GREAT ROTATION! CLICK "NEXT: ANSWER QUESTION" TO CONTINUE!'
+      : 'STEP 1 — TAP THE DESTROYER SHIP (OR 🔄 ROTATE) TO TURN IT 90°!';
+
+    const gridWrap = el('div', 'demo-grid-wrap');
+    const cells = el('div', 'demo-cells');
+    for (let i = 0; i < 25; i++) cells.append(el('div', 'demo-cell'));
+    const shipEl = el('div', 'demo-ship-piece');
+    if (ds.shipHoriz) {
+      shipEl.style.left = '20%'; shipEl.style.top = '40%'; shipEl.style.width = '60%'; shipEl.style.height = '20%';
+    } else {
+      shipEl.style.left = '40%'; shipEl.style.top = '20%'; shipEl.style.width = '20%'; shipEl.style.height = '60%';
+    }
+    shipEl.innerHTML = shipSvg('destroyer', ds.shipHoriz);
+    shipEl.title = 'Tap to rotate 90°';
+    shipEl.onclick = () => {
+      ds.shipHoriz = !ds.shipHoriz;
+      ds.rotatedOnce = true;
+      sfx.rotate();
+      renderDemo();
+    };
+    gridWrap.append(cells, shipEl);
+
+    const actions = el('div', 'plato-btn-pair wide-pair');
+    const rotBtn = el('button', 'btn-plato btn-gold', `🔄 ROTATE SHIP (${ds.shipHoriz ? '↔' : '↕'})`);
+    rotBtn.type = 'button';
+    rotBtn.onclick = () => {
+      ds.shipHoriz = !ds.shipHoriz;
+      ds.rotatedOnce = true;
+      sfx.rotate();
+      renderDemo();
+    };
+    const nextBtn = el('button', 'btn-plato btn-green', 'NEXT: ANSWER QUESTION ➜');
+    nextBtn.type = 'button';
+    nextBtn.onclick = () => { sfx.tap(); ds.step = 2; renderDemo(); };
+    actions.append(rotBtn, nextBtn);
+
+    stage.append(
+      gridWrap,
+      el('p', 'demo-note', 'During real setup, drag ships anywhere on your 10×10 ocean grid and tap any ship (or 🔄 Rotate) to turn it 90°.'),
+      actions
+    );
+    return;
+  }
+
+  // STEP 2: Interactive Question Card (Green = Your Turn)
+  if (ds.step === 2) {
+    beacon.classList.add('is-yours');
+    beaconTxt.textContent = '🟢 GREEN = YOUR TURN — ANSWER THIS QUESTION TO ARM WEAPONS!';
+
+    const card = el('div', 'q-card q-active-turn');
+    card.style.maxWidth = '34rem';
+    const ribbon = el('div', 'q-card-ribbon');
+    ribbon.append(el('span', 'q-card-suit', '🃏 Demo Question'), el('span', 'q-card-deck-tag', 'Parts of Speech'));
+    card.append(ribbon, el('div', 'q-prompt', 'Which word is an adverb in: "The destroyer sailed swiftly across the bay."?'));
+
+    const opts = el('div', 'q-options');
+    ['swiftly', 'destroyer', 'across', 'bay'].forEach((word, idx) => {
+      const b = el('button', 'q-opt-btn');
+      b.type = 'button';
+      b.append(el('span', 'opt-letter', String.fromCharCode(65 + idx)), el('span', null, word));
+      b.onclick = () => {
+        if (idx === 0) {
+          sfx.streak();
+          miniBurst();
+          ds.qMsg = { ok: true, text: '✅ Correct! "swiftly" is an adverb — Weapons armed + ⚓ Torpedo unlocked!' };
+          ds.step = 3;
+          renderDemo();
+        } else {
+          sfx.wrong();
+          ds.qMsg = { ok: false, text: `❌ "${word}" isn't an adverb — hint: pick the word describing HOW the ship sailed!` };
+          renderDemo();
+        }
+      };
+      opts.append(b);
+    });
+    card.append(opts);
+    stage.append(card);
+    if (ds.qMsg) {
+      stage.append(el('div', 'demo-fb-msg ' + (ds.qMsg.ok ? 'good' : 'bad'), ds.qMsg.text));
+    }
+    return;
+  }
+
+  // STEP 3: Interactive Aim, Rotate Torpedo & Sink Enemy Ship (with Green/Red Turn Demo!)
+  if (ds.step === 3) {
+    if (ds.oppTurn) {
+      beacon.classList.add('is-opp');
+      beaconTxt.textContent = '🔴 RED = OPPONENT\'S TURN — INCOMING ENEMY SHOT…';
+    } else {
+      beacon.classList.add('is-yours');
+      beaconTxt.textContent = '🟢 WEAPONS ARMED — TAP THE CYAN RADAR ZONE TO SINK THE ENEMY SHIP!';
+    }
+
+    const wBar = el('div', 'demo-weapon-bar');
+    const bCannon = el('button', 'demo-weapon-btn' + (ds.weapon === 'shot' ? ' active' : ''), '💣 Cannon (1×1)');
+    bCannon.type = 'button';
+    bCannon.onclick = () => { ds.weapon = 'shot'; sfx.tap(); renderDemo(); };
+    const bTorp = el('button', 'demo-weapon-btn' + (ds.weapon === 'torpedo' ? ' active' : ''), '⚓ Torpedo (3-Line)');
+    bTorp.type = 'button';
+    bTorp.onclick = () => { ds.weapon = 'torpedo'; sfx.tap(); renderDemo(); };
+    const bRot = el('button', 'btn-plato btn-gold btn-sm', `🔄 ROTATE: ${ds.torpHoriz ? '↔ HORIZONTAL' : '↕ VERTICAL'}`);
+    bRot.type = 'button';
+    bRot.classList.toggle('hidden', ds.weapon !== 'torpedo');
+    bRot.onclick = () => { ds.torpHoriz = !ds.torpHoriz; sfx.rotate(); renderDemo(); };
+    wBar.append(bCannon, bTorp, bRot);
+
+    const gridWrap = el('div', 'demo-grid-wrap');
+    const cellsWrap = el('div', 'demo-cells');
+    const cellMatrix = [];
+    const enemySet = new Set(DEMO_ENEMY_CELLS.map(([r, c]) => `${r},${c}`));
+
+    const paintDemoPreview = list => {
+      cellMatrix.flat().forEach(elC => elC.classList.remove('demo-aim-preview'));
+      list.forEach(([r, c]) => { if (cellMatrix[r] && cellMatrix[r][c]) cellMatrix[r][c].classList.add('demo-aim-preview'); });
+    };
+
+    for (let r = 0; r < 5; r++) {
+      cellMatrix[r] = [];
+      for (let c = 0; c < 5; c++) {
+        const key = `${r},${c}`;
+        const cell = el('div', 'demo-cell');
+        if (Math.abs(r - 2) <= 1 && Math.abs(c - 2) <= 1 && !ds.shots.has(key)) {
+          cell.classList.add('demo-radar-hint');
+        }
+        if (r === 2 && c === 2 && !ds.shots.has(key)) {
+          cell.append(el('div', 'radar-pin', '📡3'));
+        }
+        if (ds.shots.has(key)) {
+          cell.append(el('div', enemySet.has(key) ? 'hit-mark' : 'miss-x'));
+        }
+        cell.onpointerenter = e => {
+          if (e.pointerType !== 'touch' && !ds.oppTurn && !ds.sunk) paintDemoPreview(demoTargets(r, c));
+        };
+        cell.onclick = () => {
+          if (ds.oppTurn || ds.sunk) return;
+          const targets = demoTargets(r, c);
+          let hits = 0;
+          targets.forEach(([tr, tc]) => {
+            const k = `${tr},${tc}`;
+            if (!ds.shots.has(k)) {
+              ds.shots.add(k);
+              if (enemySet.has(k)) hits++;
+            }
+          });
+          const allSunk = DEMO_ENEMY_CELLS.every(([er, ec]) => ds.shots.has(`${er},${ec}`));
+          if (allSunk) {
+            ds.sunk = true;
+            ds.note = '💥 DIRECT HIT — Enemy Destroyer SUNK!';
+            sfx.sunk();
+            miniBurst(true);
+            renderDemo();
+            demoOppTimer = setTimeout(() => { ds.step = 4; sfx.win(); fireVictoryConfetti(); renderDemo(); }, 1050);
+          } else {
+            if (hits > 0) { sfx.hit(); ds.note = `💥 ${hits} hit${hits > 1 ? 's' : ''}! Now watch a quick Red Opponent Turn…`; }
+            else { sfx.splash(); ds.note = '💦 Splash! Hint: aim inside the cyan 📡3 Radar zone with Horizontal Torpedo!'; }
+            ds.oppTurn = true;
+            renderDemo();
+            demoOppTimer = setTimeout(() => {
+              ds.oppTurn = false;
+              sfx.splash();
+              ds.note = '🟢 Your turn again! Finish sinking the ship in the cyan 📡3 zone!';
+              renderDemo();
+            }, 1100);
+          }
+        };
+        cellMatrix[r][c] = cell;
+        cellsWrap.append(cell);
+      }
+    }
+    gridWrap.onpointerleave = () => paintDemoPreview([]);
+    gridWrap.append(cellsWrap);
+
+    if (ds.sunk) {
+      const shipEl = el('div', 'demo-ship-piece sunk-ship');
+      shipEl.style.left = '20%'; shipEl.style.top = '40%'; shipEl.style.width = '60%'; shipEl.style.height = '20%';
+      shipEl.innerHTML = shipSvg('destroyer', true);
+      gridWrap.append(shipEl);
+    }
+
+    stage.append(wBar, gridWrap);
+    if (ds.note || (ds.qMsg && ds.qMsg.ok)) {
+      stage.append(el('div', 'demo-fb-msg good', ds.note || ds.qMsg.text));
+    }
+    return;
+  }
+
+  // STEP 4: Demo Complete!
+  beacon.classList.add('is-yours');
+  beaconTxt.textContent = '🏆 DEMO COMPLETE — YOU ARE READY FOR REAL NAVAL BATTLE!';
+  const box = el('div', 'demo-victory-box');
+  box.append(
+    el('div', null, '🏆'),
+    el('h4', null, 'Victory! Fleet Commander Ready'),
+    el('p', 'demo-note', 'You rotated a ship, answered a question to arm your Torpedo, saw Green (Your Turn) vs Red (Opponent) indicators, and sank the enemy ship!')
+  );
+  box.firstChild.style.fontSize = '3.2rem';
+
+  const btns = el('div', 'plato-btn-pair wide-pair');
+  const practiceBtn = el('button', 'btn-plato btn-green', '🤖 PRACTICE VS BOT');
+  practiceBtn.type = 'button';
+  practiceBtn.onclick = () => {
+    closeDemo();
+    if (!S) send({ type: 'create', name: myName(), bot: true, settings: hostSettings });
+  };
+  const replayBtn = el('button', 'btn-plato btn-blue', '🔄 REPLAY DEMO');
+  replayBtn.type = 'button';
+  replayBtn.onclick = openDemo;
+  btns.append(practiceBtn, replayBtn);
+  box.append(btns);
+  stage.append(box);
+}
+
+$('btn-open-demo').onclick = openDemo;
+$('btn-tut-start-demo').onclick = openDemo;
+$('btn-demo-close').onclick = closeDemo;
+$('demo-modal').onclick = e => { if (e.target === $('demo-modal')) closeDemo(); };
+
 /* ---------- Credits & Attributions Modal ---------- */
 function openCredits() {
   sfx.tap();
@@ -1227,6 +1508,7 @@ $('btn-credits-done').onclick = closeCredits;
 $('credits-modal').onclick = e => { if (e.target === $('credits-modal')) closeCredits(); };
 window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (!$('demo-modal').classList.contains('hidden')) closeDemo();
     if (!$('tutorial-modal').classList.contains('hidden')) closeTutorial();
     if (!$('qr-modal').classList.contains('hidden')) closeQrModal();
     if (!$('over-cinematic').classList.contains('hidden')) hideOverCinematic();
