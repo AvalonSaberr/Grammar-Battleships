@@ -69,8 +69,6 @@
       </div>
       <button id="btn-splash-play" class="btn-plato btn-green btn-xl splash-play hidden">▶ PLAY NOW</button>
       <div class="splash-update-row">
-        <button type="button" id="btn-splash-tutorial" class="splash-update-link">📖 How to Play</button>
-        <span class="splash-update-sep" aria-hidden="true">·</span>
         <button type="button" id="btn-open-release" class="splash-update-link">🏷️ Latest Release</button>
         <span class="splash-update-sep" aria-hidden="true">·</span>
         <button type="button" id="btn-splash-credits" class="splash-update-link">📜 Credits</button>
@@ -135,7 +133,7 @@
             <div class="tut-steps-inline">
               <span class="tut-chip"><strong>1</strong> 🚢 Deploy &amp; Rotate</span>
               <span class="tut-sep" aria-hidden="true">➜</span>
-              <span class="tut-chip"><strong>2</strong> 🃏 Answer Grammar</span>
+              <span class="tut-chip"><strong>2</strong> 🃏 Answer Questions</span>
               <span class="tut-sep" aria-hidden="true">➜</span>
               <span class="tut-chip"><strong>3</strong> 🎯 Fire &amp; Power-Ups</span>
               <span class="tut-sep" aria-hidden="true">➜</span>
@@ -345,8 +343,11 @@
               </p>
               <div id="setup-rules-pill" class="lobby-rules-pill"></div>
 
-              <div id="setup-deck-box" class="setup-deck-section">
-                <div class="plato-label" id="setup-deck-label">QUESTION DECK FOR OPPONENT</div>
+              <div id="setup-deck-box" class="setup-deck-section setup-deck-highlight">
+                <div class="setup-deck-head">
+                  <div class="plato-label" id="setup-deck-label" style="margin:0">QUESTION DECK FOR OPPONENT</div>
+                  <span class="deck-pick-beacon"><span class="nav-cue-dot"></span>PICK DECK <span class="nav-cue-arrow">▼</span></span>
+                </div>
                 <div id="setup-deck-cards" class="deck-cards-list"></div>
               </div>
 
@@ -468,6 +469,11 @@
             </div>
 
             <div class="win-body quiz-win-body">
+              <div id="quiz-turn-beacon" class="quiz-turn-beacon hidden" aria-live="polite">
+                <span class="qtb-dot" aria-hidden="true"></span>
+                <span id="quiz-turn-beacon-text">YOUR TURN — ANSWER THIS QUESTION!</span>
+                <span class="qtb-arrow" aria-hidden="true">▼</span>
+              </div>
               <div id="quiz-panel" class="quiz-panel"></div>
             </div>
           </div>
@@ -932,8 +938,8 @@
         <div class="tut-step-card">
           <div class="tut-step-num">2</div>
           <div class="tut-step-body">
-            <strong>🃏 Answer to Arm Weapons</strong>
-            <p>On your turn, answer the Parts of Speech card before the timer runs out. Correct answers arm your weapons; wrong answers skip your turn and show the grammar rule.</p>
+            <strong>🃏 Answer Questions to Arm Weapons</strong>
+            <p>When indicators glow <b class="tut-green">GREEN (Your Turn)</b>, answer the Question Card before the timer runs out. Right answers arm your weapons; wrong answers skip your turn and show the rule.</p>
           </div>
         </div>
         <div class="tut-step-card">
@@ -948,6 +954,30 @@
           <div class="tut-step-body">
             <strong>🏆 Build Streaks &amp; Win</strong>
             <p>Answer multiple questions in a row to build a streak and unlock special naval cards. Sink every enemy ship first to claim <b>Victory</b>!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHORT GAMEPLAY WALKTHROUGH (1-TURN EXAMPLE) -->
+      <div class="tut-gameplay">
+        <div class="tut-gameplay-title">🎮 SHORT GAMEPLAY WALKTHROUGH</div>
+        <div class="tut-gameplay-flow">
+          <div class="tut-gp-step gp-yours">
+            <span class="tut-gp-tag tag-green">● GREEN = YOUR TURN</span>
+            <strong>Step 1 · Answer the Question Card</strong>
+            <span>Example: Pick the adverb in <em>"The ship sailed swiftly."</em> → <b>swiftly ✓</b></span>
+          </div>
+          <div class="tut-gp-arrow" aria-hidden="true">➜</div>
+          <div class="tut-gp-step gp-yours">
+            <span class="tut-gp-tag tag-green">● GREEN = ARMED</span>
+            <strong>Step 2 · Strike Enemy Waters</strong>
+            <span>Tap a square (or equip a Power-Up Card!) → <b>💥 Hit!</b> or <b>💦 Miss</b></span>
+          </div>
+          <div class="tut-gp-arrow" aria-hidden="true">➜</div>
+          <div class="tut-gp-step gp-opp">
+            <span class="tut-gp-tag tag-red">● RED = OPPONENT</span>
+            <strong>Step 3 · Defend &amp; Watch</strong>
+            <span>When the bar turns <b class="tut-red">RED</b>, switch to <b>🚢 Your Fleet</b> to watch incoming fire!</span>
           </div>
         </div>
       </div>
