@@ -1204,7 +1204,6 @@ function closeTutorial() {
   sfx.tap();
   $('tutorial-modal').classList.add('hidden');
 }
-$('btn-splash-tutorial').onclick = openTutorial;
 $('btn-open-tutorial').onclick = openTutorial;
 $('btn-menu-tutorial').onclick = openTutorial;
 $('btn-tut-close').onclick = closeTutorial;
@@ -2138,6 +2137,21 @@ function renderTurnNavigation() {
     puChip.classList.add('hidden');
   }
 
+  const qBeacon = $('quiz-turn-beacon');
+  const qBeaconTxt = $('quiz-turn-beacon-text');
+  if (qBeacon && qBeaconTxt) {
+    qBeacon.classList.remove('hidden', 'is-yours', 'is-opp');
+    if (answering) {
+      qBeacon.classList.add('is-yours');
+      qBeaconTxt.textContent = 'YOUR TURN — ANSWER THIS QUESTION!';
+    } else if (!mine) {
+      qBeacon.classList.add('is-opp');
+      qBeaconTxt.textContent = `${(S.names[S.current] || 'OPPONENT').toUpperCase()}'S TURN — STANDBY`;
+    } else {
+      qBeacon.classList.add('hidden');
+    }
+  }
+
   $('quiz-nav-cue')?.classList.toggle('hidden', !answering);
   $('map-nav-cue')?.classList.toggle('hidden', !aiming);
   $('inv-nav-cue')?.classList.toggle('hidden', !(aiming && usablePowerups > 0));
@@ -2157,11 +2171,14 @@ $('turn-nav-bar').onclick = () => {
 
 function renderBattle() {
   $('opp-dc').classList.toggle('hidden', S.oppConnected);
-  const answering = isMyTurn() && S.turnPhase === 'question';
-  const aiming = isMyTurn() && S.turnPhase === 'aim';
+  const mine = isMyTurn();
+  const answering = mine && S.turnPhase === 'question';
+  const aiming = mine && S.turnPhase === 'aim';
   if (!aiming) clearPendingAim();
   $('quiz-window').classList.toggle('window-active', answering);
+  $('quiz-window').classList.toggle('window-opp', !mine);
   $('map-window').classList.toggle('window-active', aiming);
+  $('map-window').classList.toggle('window-opp', !mine);
   $('inventory-window').classList.toggle('window-active', aiming);
 
   syncMapTabs();
@@ -2335,7 +2352,7 @@ function renderQuizWindow() {
     const wordsCount = (q.words || []).length;
     const isLongQ = promptLen > 110 || maxOptLen > 60 || (promptLen + optsLen) > 220 || tilesCount > 7 || wordsCount > 14;
 
-    const card = el('div', 'q-card' + (isLongQ ? ' q-long' : ''));
+    const card = el('div', 'q-card q-active-turn' + (isLongQ ? ' q-long' : ''));
     const ribbon = el('div', 'q-card-ribbon');
     ribbon.append(
       el('span', 'q-card-suit', `🃏 ${q.formatLabel}`),
@@ -2459,7 +2476,7 @@ function renderQuizWindow() {
   title.textContent = '📡 BATTLE MONITOR';
   $('quiz-win-badge').textContent = 'STANDBY';
   panel.innerHTML = '';
-  const card = el('div', 'q-card wait-card');
+  const card = el('div', 'q-card wait-card is-opp-turn');
   const w = el('div', 'wait-state');
   w.append(el('div', 'wait-radar'));
   w.append(el('h3', 'wait-title', `Waiting for ${S.names[S.current]}…`));
