@@ -4041,3 +4041,151 @@ a.btn-plato { text-decoration: none; display: inline-flex; align-items: center; 
   .fb-actions-row { gap: 0.45rem; }
 }
 
+/* ---------- Import JSON & PDF Format Guide Modal ---------- */
+.import-modal-card {
+  width: min(1060px, 95vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow: hidden;
+}
+.imp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 1rem;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.imp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.imp-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 2px dashed rgba(135, 216, 255, 0.55);
+  background: rgba(14, 48, 82, 0.45);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.imp-dropzone.drag-over {
+  border-color: #9be858;
+  background: rgba(88, 168, 42, 0.25);
+}
+.imp-dz-icon { font-size: 1.7rem; flex-shrink: 0; }
+.imp-dz-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+.imp-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  resize: vertical;
+  min-height: 150px;
+}
+.imp-opts-row {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.imp-status {
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  background: rgba(8, 28, 48, 0.52);
+  border: 1px solid rgba(135, 216, 255, 0.28);
+  line-height: 1.4;
+}
+.imp-status.is-ok {
+  color: #dcffb0;
+  background: rgba(102, 178, 46, 0.24);
+  border-color: rgba(162, 232, 95, 0.65);
+}
+.imp-status.is-err {
+  color: #ffd5d7;
+  background: rgba(212, 54, 62, 0.28);
+  border-color: rgba(255, 130, 136, 0.65);
+}
+.imp-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.imp-actions > button:first-child { flex: 1; }
+.imp-pdf-box, .imp-schema-box {
+  background: rgba(8, 28, 48, 0.58);
+  border: 1.5px solid rgba(135, 216, 255, 0.3);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.imp-pdf-box {
+  border-color: rgba(255, 208, 64, 0.55);
+  background: rgba(255, 198, 40, 0.1);
+}
+.imp-pdf-head, .imp-schema-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.imp-pdf-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #eaf6ff;
+}
+.imp-type-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.imp-pill {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #d8f1ff;
+  background: rgba(25, 76, 122, 0.45);
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+.imp-pill code {
+  color: #ffe27a;
+  font-weight: 800;
+  margin-right: 4px;
+}
+.imp-schema-pre {
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border-radius: 9px;
+  background: rgba(4, 15, 28, 0.82);
+  border: 1px solid rgba(135, 216, 255, 0.25);
+  color: #cfefff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  line-height: 1.38;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre;
+}
+@media (max-width: 860px) {
+  .imp-grid { grid-template-columns: 1fr; }
+  .imp-dropzone { flex-direction: column; align-items: stretch; text-align: center; }
+}
+
+
