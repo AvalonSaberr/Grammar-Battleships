@@ -12,8 +12,8 @@ const NOW = 1797832800000;
 
 export default [
   {
-    id: 'parts-of-speech',
-    name: 'Parts of Speech',
+    id: 'set-1',
+    name: 'Set 1',
     author: 'Grammar Battleships',
     global: true,
     updatedAt: NOW,
@@ -181,8 +181,8 @@ export default [
     ]
   },
   {
-    id: 'battleship-questions',
-    name: 'Battleship Questions',
+    id: 'set-2',
+    name: 'Set 2',
     author: 'Grammar Battleships',
     global: true,
     updatedAt: NOW,
@@ -343,8 +343,8 @@ export default [
     ]
   },
   {
-    id: 'advanced-english-grammar',
-    name: 'Advanced English Grammar',
+    id: 'set-3',
+    name: 'Set 3',
     author: 'Grammar Battleships',
     global: true,
     updatedAt: NOW,
@@ -507,8 +507,8 @@ export default [
     ]
   },
   {
-    id: 'grammify',
-    name: 'Grammify',
+    id: 'set-4',
+    name: 'Set 4',
     author: 'Grammar Battleships',
     global: true,
     updatedAt: NOW,
@@ -705,8 +705,8 @@ export default [
     ]
   },
   {
-    id: 'grammar-challenge',
-    name: 'Grammar Challenge',
+    id: 'set-5',
+    name: 'Set 5',
     author: 'Grammar Battleships',
     global: true,
     updatedAt: NOW,
