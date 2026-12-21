@@ -756,6 +756,89 @@
     </div>
   </div>
 
+  <!-- IMPORT JSON & PDF-TO-JSON GUIDE MODAL -->
+  <div id="import-json-modal" class="modal-backdrop hidden">
+    <div class="glass-card import-modal-card">
+      <div class="dv-header">
+        <div>
+          <h3>📥 Import Questions (JSON &amp; PDF Guide)</h3>
+          <span class="muted-light">Upload a <code>.json</code> file or paste JSON below. Have a quiz PDF? Copy the AI prompt below to convert your PDF into this exact format!</span>
+        </div>
+        <div class="dv-actions">
+          <button type="button" id="btn-imp-template" class="btn-plato btn-gold btn-sm">⬇️ TEMPLATE</button>
+          <button type="button" id="btn-imp-close" class="btn-plato btn-dark btn-sm">✕ CLOSE</button>
+        </div>
+      </div>
+
+      <div class="imp-grid">
+        <div class="imp-col">
+          <div id="imp-dropzone" class="imp-dropzone">
+            <div class="imp-dz-icon">📄</div>
+            <div class="imp-dz-text">
+              <strong>Upload a <code>.json</code> Question Deck file</strong>
+              <span class="muted-light">Drag &amp; drop a <code>.json</code> file here, or click to browse</span>
+            </div>
+            <button type="button" id="btn-imp-browse" class="btn-plato btn-blue btn-sm">📁 CHOOSE .JSON FILE</button>
+          </div>
+
+          <div class="field-group">
+            <label class="plato-label" for="imp-json-text">OR PASTE JSON DIRECTLY (SUPPORTS DECK OBJECT, DECK ARRAY, OR QUESTION ARRAY)</label>
+            <textarea id="imp-json-text" class="plato-input imp-textarea" rows="8" spellcheck="false" placeholder='Paste your JSON here… e.g. { "name": "Set 6", "questions": [ ... ] }'></textarea>
+          </div>
+
+          <div class="imp-opts-row">
+            <div class="field-group flex-1">
+              <label class="plato-label" for="imp-deck-name">DECK NAME OVERRIDE (OPTIONAL)</label>
+              <input id="imp-deck-name" class="plato-input" maxlength="60" placeholder="e.g. Set 6 (used if JSON has no name)">
+            </div>
+            <div class="field-group">
+              <label class="plato-label" for="imp-mode">IMPORT INTO</label>
+              <select id="imp-mode" class="plato-input dm-select compact-sel">
+                <option value="new">New Question Deck(s)</option>
+                <option value="append">Append to Open Deck</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="imp-status" class="imp-status muted-light">Upload a <code>.json</code> file or paste JSON above to validate and preview before publishing.</div>
+
+          <div class="imp-actions">
+            <button type="button" id="btn-imp-confirm" class="btn-plato btn-green" disabled>📥 IMPORT &amp; PUBLISH</button>
+            <button type="button" id="btn-imp-clear" class="btn-plato btn-dark btn-sm">CLEAR</button>
+          </div>
+        </div>
+
+        <div class="imp-col imp-guide-col">
+          <div class="imp-pdf-box">
+            <div class="imp-pdf-head">
+              <strong>📄 Converting a Quiz PDF?</strong>
+              <button type="button" id="btn-imp-copy-prompt" class="btn-plato btn-gold btn-sm">📋 COPY PDF-TO-JSON PROMPT</button>
+            </div>
+            <ol class="imp-pdf-steps">
+              <li>Click <strong>Copy PDF-to-JSON Prompt</strong> above.</li>
+              <li>Upload your quiz <strong>PDF</strong> to Gemini, ChatGPT, or Claude and paste the prompt.</li>
+              <li>Copy the generated JSON, paste it on the left (or save as <code>.json</code> &amp; upload), then click <strong>Import &amp; Publish</strong>!</li>
+            </ol>
+          </div>
+
+          <div class="imp-schema-box">
+            <div class="imp-schema-head">
+              <strong>🧩 Required JSON Format (All 4 Question Types)</strong>
+              <button type="button" id="btn-imp-copy-schema" class="btn-plato btn-blue btn-sm">📋 COPY EXAMPLE</button>
+            </div>
+            <div class="imp-type-pills">
+              <span class="imp-pill"><code>objective</code> Multiple Choice (2–4 options, answer: 0–3 or A–D)</span>
+              <span class="imp-pill"><code>fill-blank</code> Fill in the Blank (answers: array of accepted strings)</span>
+              <span class="imp-pill"><code>builder</code> Word Tiles in Order (tiles/answer: 2–14 words)</span>
+              <span class="imp-pill"><code>spot-error</code> Click the Error (words array + error index or word)</span>
+            </div>
+            <pre id="imp-schema-pre" class="imp-schema-pre"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- QUESTION DECK CARD VIEWER MODAL -->
   <div id="deck-viewer-modal" class="modal-backdrop hidden">
     <div class="glass-card deck-viewer-card">
