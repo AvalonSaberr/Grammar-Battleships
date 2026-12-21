@@ -1006,7 +1006,18 @@ function handle(ws, m) {
       correctText = q.options[q.correctIndex];
     }
     const reward = applyAnswer(room, me, correct);
-    send(me, { type: 'answerResult', correct, correctText, explanation: q.explanation, reward, streak: me.streak });
+    send(me, {
+      type: 'answerResult',
+      correct,
+      correctText,
+      explanation: q.explanation,
+      reward,
+      streak: me.streak,
+      prompt: q.prompt,
+      deckName: q.deckName,
+      formatLabel: q.formatLabel,
+      sentence: q.type === 'spot' && Array.isArray(q.words) ? q.words.join(' ') : ''
+    });
     room.question = null;
     if (correct) {
       room.turnPhase = 'aim';
