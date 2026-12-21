@@ -206,12 +206,18 @@ let S = null;
 let decks = [];
 let dmReturnScreen = 'home';
 
+const EXPLAIN_HOLD_MS = 7000;
+
 const L = {
   screen: 'home',
   weapon: 'shot',
   torpHoriz: true,
   mapTab: 'enemy',
   feedback: null,
+  feedbackAt: 0,
+  feedbackHoldTimer: null,
+  explainHistory: [],
+  reviewIdx: -1,
   note: '',
   log: [],
   busy: false,
@@ -224,6 +230,65 @@ const L = {
   freshFx: { target: -1, cells: [] },
   justSunk: { target: -1, ids: [] }
 };
+
+function clearFeedbackHold() {
+  if (L.feedbackHoldTimer) {
+    clearTimeout(L.feedbackHoldTimer);
+    L.feedbackHoldTimer = null;
+  }
+}
+
+function syncExplainNavBtn() {
+  const btn = $('btn-quiz-review');
+  if (!btn) return;
+  const count = L.explainHistory.length;
+  btn.classList.toggle('hidden', count === 0);
+  if (!count) return;
+  const viewing = L.reviewIdx >= 0;
+  btn.classList.toggle('active', viewing);
+  btn.textContent = viewing ? '↩ BACK' : `📘 Notes (${count})`;
+  btn.title = viewing ? 'Return to active game card' : `Review ${count} previous explanation${count === 1 ? '' : 's'}`;
+}
+
+function resetExplainState() {
+  clearFeedbackHold();
+  L.feedback = null;
+  L.feedbackAt = 0;
+  L.explainHistory = [];
+  L.reviewIdx = -1;
+  syncExplainNavBtn();
+  $('explain-history-modal')?.classList.add('hidden');
+}
+
+function openExplainHistoryModal() {
+  const modal = $('explain-history-modal');
+  const grid = $('eh-cards');
+  const meta = $('eh-meta');
+  if (!modal || !grid) return;
+  const list = L.explainHistory;
+  const right = list.filter(e => e.correct).length;
+  if (meta) meta.textContent = `${list.length} Answered Question${list.length === 1 ? '' : 's'} · ${right} Correct · Newest first`;
+  grid.innerHTML = '';
+  if (!list.length) {
+    grid.append(el('p', 'muted-light', 'Answer a question in battle to save its explanation here!'));
+  } else {
+    list.slice().reverse().forEach(entry => {
+      const card = el('div', 'dv-card eh-card ' + (entry.correct ? 'eh-good' : 'eh-bad'));
+      const top = el('div', 'dv-card-top');
+      top.append(
+        el('span', 'dv-num', `#${entry.num} · ${entry.correct ? '✅ Correct' : '❌ Missed'}`),
+        el('span', 'dv-fmt', [entry.deckName, entry.formatLabel].filter(Boolean).join(' · ') || 'Grammar Rule')
+      );
+      card.append(top);
+      if (entry.prompt) card.append(el('div', 'dv-prompt', entry.prompt));
+      if (entry.sentence) card.append(el('div', 'eh-sentence', `"${entry.sentence}"`));
+      if (entry.correctText) card.append(el('div', 'dv-blank-ans shown', `✓ Answer: ${entry.correctText}`));
+      if (entry.explanation) card.append(el('div', 'dv-exp', '📘 ' + entry.explanation));
+      grid.append(card);
+    });
+  }
+  modal.classList.remove('hidden');
+}
 
 function go(name) {
   const prev = L.screen;
@@ -727,7 +792,23 @@ function handle(m) {
         cancelOverTransition();
       }
       if (S.phase === 'battle' && S.current === S.you && S.turnPhase === 'question' && prevTurn !== S.you) {
-        L.feedback = null;
+        if (L.feedback) {
+          const remaining = EXPLAIN_HOLD_MS - (Date.now() - (L.feedbackAt || 0));
+          if (remaining > 350) {
+            clearFeedbackHold();
+            L.feedbackHoldTimer = setTimeout(() => {
+              L.feedbackHoldTimer = null;
+              if (L.feedback && L.reviewIdx < 0 && S && S.phase === 'battle' && isMyTurn() && S.turnPhase === 'question') {
+                L.feedback = null;
+                L.qKey = null;
+                renderQuizWindow();
+              }
+            }, remaining);
+          } else {
+            clearFeedbackHold();
+            L.feedback = null;
+          }
+        }
       }
       if (S.phase === 'over' && prevPhase !== 'over') {
         const liveKill = prevPhase === 'battle' && !S.reason;
@@ -774,8 +855,25 @@ function handle(m) {
       setTimeout(() => { L.freshFx = { target: -1, cells: [] }; }, 650);
       break;
     }
-    case 'answerResult':
-      L.feedback = m; L.qKey = null;
+    case 'answerResult': {
+      clearFeedbackHold();
+      const entry = {
+        num: L.explainHistory.length + 1,
+        correct: !!m.correct,
+        correctText: m.correctText || '',
+        explanation: m.explanation || '',
+        prompt: m.prompt || '',
+        sentence: m.sentence || '',
+        deckName: m.deckName || '',
+        formatLabel: m.formatLabel || '',
+        reward: m.reward || null
+      };
+      L.explainHistory.push(entry);
+      L.feedback = entry;
+      L.feedbackAt = Date.now();
+      L.reviewIdx = -1;
+      L.qKey = null;
+      syncExplainNavBtn();
       if (m.correct) {
         L.mapTab = 'enemy';
         if (m.reward) { sfx.streak(); miniBurst(); }
@@ -785,6 +883,7 @@ function handle(m) {
       }
       if (S && S.phase === 'battle') renderBattle();
       break;
+    }
     case 'event':
       L.log.push(m.text);
       renderMenuLog();
@@ -1152,7 +1251,7 @@ $('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-join'
 function leaveRoom() {
   cancelOverTransition();
   send({ type: 'leave' });
-  clearSession(); S = null; L.feedback = null; L.log = []; L.note = '';
+  clearSession(); S = null; resetExplainState(); L.log = []; L.note = '';
   $('menu-modal').classList.add('hidden');
   renderTurnTimer();
   history.replaceState(null, '', location.pathname);
@@ -1751,7 +1850,7 @@ function render() {
       renderSetup();
       break;
     case 'coin':
-      if (L.screen !== 'coin') { L.coinFlipPlayed = false; L.log = []; L.feedback = null; L.note = ''; go('coin'); }
+      if (L.screen !== 'coin') { L.coinFlipPlayed = false; L.log = []; resetExplainState(); L.note = ''; go('coin'); }
       renderCoin();
       break;
     case 'battle':
@@ -2617,6 +2716,103 @@ function renderInventoryAndStreak() {
 function renderQuizWindow() {
   const panel = $('quiz-panel');
   const title = $('quiz-win-title');
+  syncExplainNavBtn();
+
+  // 0. Inline Explanation History Viewer (go back & re-read any answered explanation)
+  if (L.reviewIdx >= 0 && L.explainHistory[L.reviewIdx]) {
+    L.qKey = null;
+    const entry = L.explainHistory[L.reviewIdx];
+    const total = L.explainHistory.length;
+    title.textContent = '📘 EXPLANATION NOTES';
+    $('quiz-win-badge').textContent = `${L.reviewIdx + 1} / ${total}`;
+    panel.innerHTML = '';
+
+    const card = el('div', 'q-card ' + (entry.correct ? 'fb-card-good' : 'fb-card-bad') + ' review-card');
+    const ribbon = el('div', 'q-card-ribbon');
+    ribbon.append(
+      el('span', 'q-card-suit', entry.correct ? `✅ Q#${entry.num} · Correct` : `❌ Q#${entry.num} · Missed`),
+      el('span', 'q-card-deck-tag', entry.deckName || entry.formatLabel || 'Grammar Rule')
+    );
+    card.append(ribbon);
+    if (entry.prompt) card.append(el('p', 'fb-prompt-recap', entry.prompt));
+    if (entry.sentence) card.append(el('p', 'fb-sentence-recap', `"${entry.sentence}"`));
+    if (entry.correctText) card.append(el('p', 'fb-correct', `Correct answer: ${entry.correctText}`));
+    if (entry.explanation) card.append(el('p', 'fb-explain', '📘 ' + entry.explanation));
+    else card.append(el('p', 'fb-explain', '📘 No extra explanation note was provided for this question.'));
+
+    const nav = el('div', 'fb-review-nav');
+    const prevBtn = el('button', 'btn-plato btn-dark btn-sm', '◀ PREV');
+    prevBtn.type = 'button';
+    prevBtn.disabled = L.reviewIdx <= 0;
+    prevBtn.onclick = () => { sfx.tap(); L.reviewIdx = Math.max(0, L.reviewIdx - 1); renderQuizWindow(); };
+
+    const counter = el('span', 'fb-review-counter', `Card #${entry.num} of ${total}`);
+
+    const nextBtn = el('button', 'btn-plato btn-dark btn-sm', 'NEXT ▶');
+    nextBtn.type = 'button';
+    nextBtn.disabled = L.reviewIdx >= total - 1;
+    nextBtn.onclick = () => { sfx.tap(); L.reviewIdx = Math.min(total - 1, L.reviewIdx + 1); renderQuizWindow(); };
+
+    nav.append(prevBtn, counter, nextBtn);
+    card.append(nav);
+
+    const myQ = isMyTurn() && S.turnPhase === 'question' && S.question;
+    const myAim = isMyTurn() && S.turnPhase === 'aim';
+    const backBtn = el(
+      'button',
+      'btn-plato full ' + (myQ || myAim ? 'btn-green' : 'btn-blue'),
+      myQ ? '↩ YOUR TURN — BACK TO QUESTION' : (myAim ? '↩ BACK TO AIMING' : '↩ BACK TO BATTLE')
+    );
+    backBtn.type = 'button';
+    backBtn.onclick = () => {
+      sfx.tap();
+      clearFeedbackHold();
+      L.reviewIdx = -1;
+      if (myQ) L.feedback = null;
+      L.qKey = null;
+      renderQuizWindow();
+    };
+    card.append(backBtn);
+    panel.append(card);
+    return;
+  }
+
+  // 0.5. Keep Explanation Visible Briefly When Next Turn Arrives Quickly (e.g. fast Bot turn)
+  if (isMyTurn() && S.turnPhase === 'question' && S.question && L.feedback && (Date.now() - (L.feedbackAt || 0) < EXPLAIN_HOLD_MS)) {
+    L.qKey = null;
+    const entry = L.feedback;
+    title.textContent = '🃏 RULE CARD';
+    $('quiz-win-badge').textContent = 'YOUR TURN READY';
+    panel.innerHTML = '';
+
+    const card = el('div', 'q-card ' + (entry.correct ? 'fb-card-good' : 'fb-card-bad'));
+    card.append(el('div', 'fb-title ' + (entry.correct ? 'fb-good' : 'fb-bad'), entry.correct ? '✅ Previous Question — Correct!' : '❌ Not quite — Rule Review'));
+    if (entry.correctText) card.append(el('p', 'fb-correct', `Correct answer: ${entry.correctText}`));
+    if (entry.explanation) card.append(el('p', 'fb-explain', '📘 ' + entry.explanation));
+
+    const actions = el('div', 'fb-actions-row');
+    const goNextBtn = el('button', 'btn-plato btn-green', '▶ NEXT QUESTION');
+    goNextBtn.type = 'button';
+    goNextBtn.onclick = () => {
+      sfx.tap();
+      clearFeedbackHold();
+      L.feedback = null;
+      L.qKey = null;
+      renderQuizWindow();
+    };
+    const keepBtn = el('button', 'btn-plato btn-gold', '📌 KEEP READING');
+    keepBtn.type = 'button';
+    keepBtn.onclick = () => {
+      sfx.tap();
+      clearFeedbackHold();
+      L.reviewIdx = Math.max(0, L.explainHistory.length - 1);
+      renderQuizWindow();
+    };
+    actions.append(goNextBtn, keepBtn);
+    card.append(actions);
+    panel.append(card);
+    return;
+  }
 
   // 1. Active Question Card
   if (isMyTurn() && S.turnPhase === 'question' && S.question) {
@@ -2729,6 +2925,7 @@ function renderQuizWindow() {
     const card = el('div', 'q-card fb-card-good');
     if (L.feedback && L.feedback.correct) {
       card.append(el('div', 'fb-title fb-good', '✅ Correct!'));
+      if (L.feedback.correctText) card.append(el('p', 'fb-correct', `Answer: ${L.feedback.correctText}`));
       if (L.feedback.explanation) card.append(el('p', 'fb-explain', '📘 ' + L.feedback.explanation));
       if (L.feedback.reward) card.append(el('p', 'fb-reward', `🎁 Streak Bonus! Added ${REWARD_LABEL[L.feedback.reward]} to your Inventory!`));
     }
@@ -2738,18 +2935,34 @@ function renderQuizWindow() {
     return;
   }
 
-  // 3. Wrong-Answer Feedback Card
-  if (L.feedback && !L.feedback.correct) {
+  // 3. Post-Answer Explanation Card (stays visible during opponent's turn for BOTH right & wrong answers!)
+  if (L.feedback) {
+    const isRight = !!L.feedback.correct;
     title.textContent = '🃏 RULE CARD';
-    $('quiz-win-badge').textContent = 'TURN SKIPPED';
+    $('quiz-win-badge').textContent = isRight ? 'RULE SAVED' : 'TURN SKIPPED';
     panel.innerHTML = '';
-    const card = el('div', 'q-card fb-card-bad');
-    card.append(el('div', 'fb-title fb-bad', '❌ Not quite — Turn Skipped'));
-    card.append(el('p', 'fb-correct', `Correct answer: ${L.feedback.correctText}`));
+    const card = el('div', 'q-card ' + (isRight ? 'fb-card-good' : 'fb-card-bad'));
+    card.append(el('div', 'fb-opp-status', `⏳ Waiting for ${S.names[S.current]}…`));
+    card.append(el('div', 'fb-title ' + (isRight ? 'fb-good' : 'fb-bad'), isRight ? '✅ Correct! — Rule Recap' : '❌ Not quite — Turn Skipped'));
+    if (L.feedback.correctText) card.append(el('p', 'fb-correct', `Correct answer: ${L.feedback.correctText}`));
     if (L.feedback.explanation) card.append(el('p', 'fb-explain', '📘 ' + L.feedback.explanation));
-    const btn = el('button', 'btn-plato btn-blue full', 'GOT IT →');
-    btn.onclick = () => { sfx.tap(); L.feedback = null; renderQuizWindow(); };
-    card.append(btn);
+    const actions = el('div', 'fb-actions-row');
+    if (L.explainHistory.length > 1) {
+      const prevBtn = el('button', 'btn-plato btn-dark', `◀ EARLIER (${L.explainHistory.length - 1})`);
+      prevBtn.type = 'button';
+      prevBtn.onclick = () => {
+        sfx.tap();
+        clearFeedbackHold();
+        L.reviewIdx = Math.max(0, L.explainHistory.length - 2);
+        renderQuizWindow();
+      };
+      actions.append(prevBtn);
+    }
+    const btn = el('button', 'btn-plato btn-blue', 'GOT IT →');
+    btn.type = 'button';
+    btn.onclick = () => { sfx.tap(); clearFeedbackHold(); L.feedback = null; renderQuizWindow(); };
+    actions.append(btn);
+    card.append(actions);
     panel.append(card);
     return;
   }
@@ -2765,6 +2978,16 @@ function renderQuizWindow() {
   const last = L.log[L.log.length - 1];
   if (last) w.append(el('div', 'wait-last', last));
   w.append(el('p', 'muted-light', 'Switch to "🚢 Your Fleet" on the right map anytime to watch incoming attacks!'));
+  if (L.explainHistory.length > 0) {
+    const revBtn = el('button', 'btn-plato btn-gold btn-sm', `📘 VIEW LAST EXPLANATION (${L.explainHistory.length})`);
+    revBtn.type = 'button';
+    revBtn.onclick = () => {
+      sfx.tap();
+      L.reviewIdx = L.explainHistory.length - 1;
+      renderQuizWindow();
+    };
+    w.append(revBtn);
+  }
   card.append(w);
   panel.append(card);
 }
@@ -2807,7 +3030,7 @@ function aimClick(r, c) {
   if (isRotatableWeapon(w)) payload.horiz = L.torpHoriz;
   send(payload);
   if (w === 'scout' || w === 'radar') L.weapon = 'shot';
-  else L.feedback = null;
+  else if (L.feedback) L.feedbackAt = Date.now();
 }
 
 /* ---------- Victory / Defeat Screen & Dramatic Banner ---------- */
@@ -3065,6 +3288,13 @@ function renderOver() {
     } else remNote.classList.add('hidden');
   }
 
+  const overRevBtn = $('btn-over-review');
+  if (overRevBtn) {
+    const cnt = L.explainHistory.length;
+    overRevBtn.classList.toggle('hidden', cnt === 0);
+    if (cnt) overRevBtn.textContent = `📘 REVIEW NOTES (${cnt})`;
+  }
+
   const myAfloat = (S.me.ships || []).filter(s => s && !s.sunk).length;
   const enemyShips = S.enemy ? (S.enemy.reveal || S.enemy.sunk || []) : [];
   const oppAfloat = enemyShips.filter(s => s && !s.sunk).length;
@@ -3082,6 +3312,25 @@ function renderOver() {
     renderOceanGrid($('over-b2'), { grid: S.enemy.grid, ships: enemyShips, isEnemy: true });
   }
 }
+
+$('btn-quiz-review')?.addEventListener('click', () => {
+  if (!L.explainHistory.length) return;
+  sfx.tap();
+  clearFeedbackHold();
+  if (L.reviewIdx >= 0) {
+    L.reviewIdx = -1;
+    if (S && S.phase === 'battle' && isMyTurn() && S.turnPhase === 'question') L.feedback = null;
+  } else {
+    L.reviewIdx = L.explainHistory.length - 1;
+  }
+  L.qKey = null;
+  renderQuizWindow();
+});
+$('btn-over-review')?.addEventListener('click', () => { sfx.tap(); openExplainHistoryModal(); });
+$('btn-eh-close')?.addEventListener('click', () => { sfx.tap(); $('explain-history-modal')?.classList.add('hidden'); });
+$('explain-history-modal')?.addEventListener('click', e => {
+  if (e.target === $('explain-history-modal')) $('explain-history-modal').classList.add('hidden');
+});
 
 initSplash();
 fetchDecksHttp();

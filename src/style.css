@@ -3947,3 +3947,97 @@ a.btn-plato { text-decoration: none; display: inline-flex; align-items: center; 
   .turn-nav-bar.phase-answer .tn-arrow { animation-name: arrowNudgeDown; }
   .quiz-turn-beacon { font-size: 0.76rem; padding: 6px 8px; }
 }
+
+/* ---------- Explanation Persistence & Review Notes UI ---------- */
+.win-review-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 214, 79, 0.72);
+  background: rgba(255, 202, 40, 0.22);
+  color: #fff5cc;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.win-review-btn:hover {
+  background: rgba(255, 202, 40, 0.38);
+  border-color: #ffe27a;
+  transform: translateY(-1px);
+}
+.win-review-btn.active {
+  background: linear-gradient(180deg, #ffe066, #d99b18);
+  color: #1c1302;
+  border-color: #fff1b8;
+}
+.fb-opp-status {
+  align-self: flex-start;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #ffd7d9;
+  background: rgba(229, 72, 77, 0.24);
+  border: 1px solid rgba(255, 130, 136, 0.5);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+.fb-prompt-recap {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.42;
+  color: #e7f6ff;
+}
+.fb-sentence-recap {
+  margin: 0;
+  font-size: 0.94rem;
+  font-style: italic;
+  color: #c5e6ff;
+  background: rgba(12, 34, 58, 0.45);
+  border: 1px solid rgba(135, 216, 255, 0.25);
+  padding: 7px 11px;
+  border-radius: 8px;
+}
+.fb-actions-row {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.fb-actions-row > button {
+  flex: 1 1 120px;
+}
+.fb-review-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 2px;
+}
+.fb-review-counter {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #d6efff;
+  text-align: center;
+}
+.eh-card.eh-good { border-color: rgba(155, 232, 88, 0.55); }
+.eh-card.eh-bad  { border-color: rgba(255, 124, 128, 0.55); }
+.eh-sentence {
+  font-style: italic;
+  color: #d0ebff;
+  font-size: 0.92rem;
+  background: rgba(8, 26, 44, 0.42);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+@media (min-width: 961px) {
+  .battle-windows .win-review-btn { font-size: clamp(11px, 0.78vw, 13.5px); padding: 2px 10px; }
+  .battle-windows .fb-prompt-recap { font-size: clamp(13px, 0.96vw, 17px); }
+}
+@media (max-width: 960px) {
+  .win-review-btn { font-size: 0.72rem; padding: 3px 8px; }
+  .fb-actions-row { gap: 0.45rem; }
+}
+
