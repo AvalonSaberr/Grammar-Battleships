@@ -466,6 +466,7 @@
             <div class="win-header">
               <span class="win-title" id="quiz-win-title">🃏 QUESTION CARD</span>
               <span class="win-hdr-badges">
+                <button type="button" id="btn-quiz-review" class="win-review-btn hidden" title="Go back and review previous question explanations">📘 Notes (0)</button>
                 <span id="quiz-nav-cue" class="nav-cue hidden"><span class="nav-cue-dot"></span>ANSWER <span class="nav-cue-arrow">▼</span></span>
                 <span class="win-pill" id="quiz-win-badge">PARTS OF SPEECH</span>
               </span>
@@ -615,6 +616,7 @@
             <div id="rematch-note" class="rematch-note hidden"></div>
             <div class="plato-btn-pair wide-pair over-actions">
               <button id="btn-rematch" class="btn-plato btn-green btn-lg">🔄 PLAY REMATCH</button>
+              <button id="btn-over-review" class="btn-plato btn-gold btn-lg hidden">📘 REVIEW NOTES</button>
               <button id="btn-again" class="btn-plato btn-dark btn-lg">🏠 MAIN MENU</button>
             </div>
           </div>
@@ -768,6 +770,22 @@
         </div>
       </div>
       <div id="dv-cards" class="dv-cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- MATCH EXPLANATION HISTORY MODAL -->
+  <div id="explain-history-modal" class="modal-backdrop hidden">
+    <div class="glass-card deck-viewer-card">
+      <div class="dv-header">
+        <div>
+          <h3>📘 Match Explanation Notes</h3>
+          <span id="eh-meta" class="muted-light">Review every answered question and grammar rule from this battle.</span>
+        </div>
+        <div class="dv-actions">
+          <button type="button" id="btn-eh-close" class="btn-plato btn-blue btn-sm">✕ CLOSE</button>
+        </div>
+      </div>
+      <div id="eh-cards" class="dv-cards-grid"></div>
     </div>
   </div>
 
