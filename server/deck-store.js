@@ -17,26 +17,98 @@ export const QUESTION_FORMATS = [
   { id: 'spot-error', label: 'Click the Error in a Sentence', kind: 'spot' }
 ];
 const FORMAT_MAP = Object.fromEntries(QUESTION_FORMATS.map(f => [f.id, f]));
-const LEGACY_FORMAT = { 'pick-word': 'objective', 'pick-sentence': 'objective' };
+const LEGACY_FORMAT = {
+  'pick-word': 'objective',
+  'pick-sentence': 'objective',
+  'choice': 'objective',
+  'mcq': 'objective',
+  'multiple-choice': 'objective',
+  'multiple_choice': 'objective',
+  'blank': 'fill-blank',
+  'fill_blank': 'fill-blank',
+  'fill-in-the-blank': 'fill-blank',
+  'fill_in_the_blank': 'fill-blank',
+  'subjective': 'fill-blank',
+  'sentence-builder': 'builder',
+  'sentence_builder': 'builder',
+  'arrange': 'builder',
+  'order': 'builder',
+  'spot': 'spot-error',
+  'spot_error': 'spot-error',
+  'error': 'spot-error',
+  'error-correction': 'spot-error',
+  'error_correction': 'spot-error'
+};
+
+function resolveOptionIndex(rawAns, options) {
+  if (Number.isInteger(rawAns) && rawAns >= 0 && rawAns < options.length) return rawAns;
+  if (typeof rawAns === 'string') {
+    const t = rawAns.trim();
+    if (/^[0-3]$/.test(t)) {
+      const idx = parseInt(t, 10);
+      if (idx >= 0 && idx < options.length) return idx;
+    }
+    const letterMatch = /^([A-Da-d])(?:[.)\s]|$)/.exec(t);
+    if (letterMatch) {
+      const idx = letterMatch[1].toUpperCase().charCodeAt(0) - 65;
+      if (idx >= 0 && idx < options.length) return idx;
+    }
+    const lower = t.toLowerCase();
+    const byText = options.findIndex(o => o.toLowerCase() === lower);
+    if (byText >= 0) return byText;
+  }
+  return 0;
+}
+
+function resolveWordIndex(rawAns, words) {
+  if (Number.isInteger(rawAns) && rawAns >= 0 && rawAns < words.length) return rawAns;
+  if (typeof rawAns === 'string') {
+    const t = rawAns.trim();
+    if (/^\d+$/.test(t)) {
+      const idx = parseInt(t, 10);
+      if (idx >= 0 && idx < words.length) return idx;
+    }
+    const clean = s => s.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '');
+    const target = clean(t);
+    const exact = words.findIndex(w => w.toLowerCase() === t.toLowerCase());
+    if (exact >= 0) return exact;
+    if (target) {
+      const byClean = words.findIndex(w => clean(w) === target);
+      if (byClean >= 0) return byClean;
+    }
+  }
+  return 0;
+}
 
 export function normalizeQuestion(q) {
   if (!q || typeof q !== 'object') return null;
-  const prompt = typeof q.prompt === 'string' ? q.prompt.trim().slice(0, 260) : '';
+  const rawPrompt = typeof q.prompt === 'string' ? q.prompt : (typeof q.question === 'string' ? q.question : (typeof q.text === 'string' ? q.text : ''));
+  const prompt = rawPrompt.trim().slice(0, 260);
   if (!prompt) return null;
   const explanation = typeof q.explanation === 'string' ? q.explanation.trim().slice(0, 320) : '';
 
-  const mappedFmt = typeof q.format === 'string' ? (LEGACY_FORMAT[q.format] || q.format) : null;
+  const rawFmtKey = String(q.format || q.type || '').trim().toLowerCase();
+  const mappedFmt = rawFmtKey ? (LEGACY_FORMAT[rawFmtKey] || rawFmtKey) : null;
   let format = mappedFmt && FORMAT_MAP[mappedFmt] ? mappedFmt : null;
   if (!format) {
-    const isBuilder = q.kind === 'builder' || (Array.isArray(q.tiles) && !Array.isArray(q.options));
-    const isSpot = q.kind === 'spot' || Array.isArray(q.words);
-    const isBlank = q.kind === 'blank' || Array.isArray(q.answers) || typeof q.answer === 'string';
+    const isBuilder = q.kind === 'builder' || (Array.isArray(q.tiles) && !q.options);
+    const isSpot = q.kind === 'spot' || Array.isArray(q.words) || (typeof q.sentence === 'string' && q.sentence.trim() && !q.options);
+    const isBlank = q.kind === 'blank' || Array.isArray(q.answers) || (typeof q.answer === 'string' && !q.options && !Array.isArray(q.words));
     format = isBuilder ? 'builder' : (isSpot ? 'spot-error' : (isBlank ? 'fill-blank' : 'objective'));
   }
   const kind = FORMAT_MAP[format].kind;
 
   if (kind === 'builder') {
-    const rawTiles = Array.isArray(q.answer) && q.answer.length ? q.answer : (Array.isArray(q.tiles) ? q.tiles : []);
+    let rawTiles = [];
+    if (Array.isArray(q.answer) && q.answer.length) rawTiles = q.answer;
+    else if (Array.isArray(q.tiles) && q.tiles.length) rawTiles = q.tiles;
+    else if (typeof q.answer === 'string' && q.answer.trim()) {
+      const s = q.answer.trim();
+      rawTiles = s.includes('|') ? s.split('|') : s.split(/\s+/);
+    } else if (typeof q.tiles === 'string' && q.tiles.trim()) {
+      const s = q.tiles.trim();
+      rawTiles = s.includes('|') ? s.split('|') : s.split(/\s+/);
+    }
     const answer = rawTiles.map(t => String(t || '').trim()).filter(Boolean).slice(0, 14);
     if (answer.length < 2) return null;
     return { format, kind: 'builder', prompt, tiles: answer.slice(), answer, explanation };
@@ -47,6 +119,7 @@ export function normalizeQuestion(q) {
     if (Array.isArray(q.answers)) rawAns = q.answers;
     else if (Array.isArray(q.answer)) rawAns = q.answer;
     else if (typeof q.answer === 'string') rawAns = q.answer.split('|');
+    else if (typeof q.answers === 'string') rawAns = q.answers.split('|');
     const answers = rawAns.map(a => String(a || '').trim().slice(0, 80)).filter(Boolean).slice(0, 6);
     if (!answers.length) return null;
     return { format, kind: 'blank', prompt, answers, explanation };
@@ -64,13 +137,17 @@ export function normalizeQuestion(q) {
     }
     const words = rawWords.map(w => String(w || '').trim()).filter(Boolean).slice(0, 32);
     if (words.length < 2) return null;
-    const ans = Number.isInteger(q.answer) && q.answer >= 0 && q.answer < words.length ? q.answer : 0;
+    const ans = resolveWordIndex(q.answer, words);
     return { format, kind: 'spot', prompt, words, answer: ans, explanation };
   }
 
-  const rawOpts = Array.isArray(q.options) ? q.options.map(o => String(o || '').trim()).filter(Boolean).slice(0, 4) : [];
+  let optSrc = [];
+  if (Array.isArray(q.options)) optSrc = q.options;
+  else if (q.options && typeof q.options === 'object') optSrc = Object.values(q.options);
+  else if (Array.isArray(q.choices)) optSrc = q.choices;
+  const rawOpts = optSrc.map(o => String(o || '').trim()).filter(Boolean).slice(0, 4);
   if (rawOpts.length < 2) return null;
-  const ans = Number.isInteger(q.answer) && q.answer >= 0 && q.answer < rawOpts.length ? q.answer : 0;
+  const ans = resolveOptionIndex(q.answer, rawOpts);
   return { format, kind: 'choice', prompt, options: rawOpts, answer: ans, explanation };
 }
 
