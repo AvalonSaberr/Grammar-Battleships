@@ -109,10 +109,23 @@ function shipCells(spec, r, c, horiz) {
   return out;
 }
 
+function freshDeckState() {
+  return {
+    activeDeckId: null,
+    activeDeckName: null,
+    bag: [],
+    deckQueue: [],
+    completedDecks: [],
+    lastQKey: null,
+    cycle: 1
+  };
+}
+
 function freshBattlePlayerFields(fleetLen) {
   return {
     grid: makeGrid(), ships: Array.from({ length: fleetLen }, () => null), placed: false,
     deckId: null,
+    deckState: freshDeckState(),
     streak: 0,
     inv: { scout: 0, radar: 0, torpedo: 0, missile: 0, airstrike: 0 },
     scouts: [], scans: [],
@@ -293,19 +306,110 @@ const SPOT_ERROR_PLACEHOLDERS = [
   }
 ];
 
-function makeQuestion(room, deckId) {
-  const deck = deckId && deckId !== 'placeholder' ? findDeck(deckId) : null;
+function questionKey(raw) {
+  if (!raw) return '';
+  return `${raw.format || ''}|${raw.prompt || ''}|${Array.isArray(raw.words) ? raw.words.join(' ') : ''}|${Array.isArray(raw.answer) ? raw.answer.join(' ') : ''}`;
+}
+
+function shuffleNoBackToBack(items, lastKey) {
+  const bag = shuffle(items);
+  if (lastKey && bag.length > 1 && questionKey(bag[bag.length - 1]) === lastKey) {
+    const swapIdx = rnd(bag.length - 1);
+    [bag[bag.length - 1], bag[swapIdx]] = [bag[swapIdx], bag[bag.length - 1]];
+  }
+  return bag;
+}
+
+function shuffleTilesNotSolved(tiles, answer) {
+  const target = answer.join(' ');
+  const distinct = new Set(tiles);
+  if (distinct.size < 2) return tiles.slice();
+  for (let tries = 0; tries < 12; tries++) {
+    const out = shuffle(tiles);
+    if (out.join(' ') !== target) return out;
+  }
+  const out = tiles.slice();
+  const diffIdx = out.findIndex(t => t !== out[0]);
+  if (diffIdx > 0) [out[0], out[diffIdx]] = [out[diffIdx], out[0]];
+  return out;
+}
+
+function drawNextDeckQuestion(room, player) {
+  const populated = getAllDecks().filter(d => d.questions.length > 0);
+  if (!populated.length) return null;
+
+  const byId = new Map(populated.map(d => [d.id, d]));
+  const ds = player.deckState || (player.deckState = freshDeckState());
+
+  if (!ds.activeDeckId) {
+    const startDeck = (player.deckId && byId.get(player.deckId)) || populated[0];
+    ds.activeDeckId = startDeck.id;
+    ds.activeDeckName = startDeck.name;
+    ds.bag = shuffleNoBackToBack(startDeck.questions, ds.lastQKey);
+    ds.completedDecks = [];
+    ds.deckQueue = shuffle(populated.filter(d => d.id !== startDeck.id).map(d => d.id));
+  }
+
+  if (!ds.bag.length) {
+    const prevId = ds.activeDeckId;
+    const prevName = ds.activeDeckName || byId.get(prevId)?.name || 'Question Deck';
+    if (prevId && !ds.completedDecks.includes(prevId)) ds.completedDecks.push(prevId);
+
+    // Pick up any newly published populated decks not yet queued or completed in this cycle
+    const known = new Set([...ds.completedDecks, ...ds.deckQueue]);
+    const extra = populated.filter(d => !known.has(d.id)).map(d => d.id);
+    if (extra.length) ds.deckQueue = shuffle([...ds.deckQueue, ...extra]);
+
+    let nextDeck = null;
+    while (ds.deckQueue.length && !nextDeck) {
+      const candidateId = ds.deckQueue.shift();
+      const candidate = byId.get(candidateId);
+      if (candidate && candidate.questions.length) nextDeck = candidate;
+    }
+
+    if (nextDeck) {
+      ds.activeDeckId = nextDeck.id;
+      ds.activeDeckName = nextDeck.name;
+      ds.bag = shuffleNoBackToBack(nextDeck.questions, ds.lastQKey);
+      event(room, `📚 ${player.name} finished "${prevName}" — switching to shuffled deck "${nextDeck.name}"!`);
+    } else {
+      ds.cycle++;
+      ds.completedDecks = [];
+      const allIds = shuffle(populated.map(d => d.id));
+      if (allIds.length > 1 && allIds[0] === prevId) {
+        const swapIdx = 1 + rnd(allIds.length - 1);
+        [allIds[0], allIds[swapIdx]] = [allIds[swapIdx], allIds[0]];
+      }
+      const restartDeck = byId.get(allIds.shift());
+      ds.activeDeckId = restartDeck.id;
+      ds.activeDeckName = restartDeck.name;
+      ds.deckQueue = allIds;
+      ds.bag = shuffleNoBackToBack(restartDeck.questions, ds.lastQKey);
+      if (populated.length > 1) {
+        event(room, `🔀 ${player.name} completed all question decks — reshuffling full question bank (next: "${restartDeck.name}")!`);
+      } else {
+        event(room, `🔀 ${player.name} finished "${restartDeck.name}" — reshuffling deck for a new round!`);
+      }
+    }
+  }
+
+  const raw = ds.bag.pop();
+  ds.lastQKey = questionKey(raw);
+  const deckName = ds.activeDeckName || byId.get(ds.activeDeckId)?.name || 'Question Deck';
+  return { raw, deckName };
+}
+
+function makeQuestion(room, player) {
+  const drawn = drawNextDeckQuestion(room, player);
   let raw, format, kind, deckName;
 
-  if (deck && deck.questions.length) {
-    deckName = deck.name;
-    let bag = room.bags[deck.id];
-    if (!bag || !bag.length) bag = room.bags[deck.id] = shuffle(deck.questions);
-    raw = bag.pop();
+  if (drawn && drawn.raw) {
+    raw = drawn.raw;
+    deckName = drawn.deckName;
     format = raw.format || (raw.kind === 'builder' ? 'builder' : (raw.kind === 'spot' ? 'spot-error' : (raw.kind === 'blank' ? 'fill-blank' : 'objective')));
     kind = raw.kind || (format === 'builder' ? 'builder' : (format === 'spot-error' ? 'spot' : (format === 'fill-blank' ? 'blank' : 'choice')));
   } else {
-    deckName = deck ? deck.name : 'Placeholder Deck';
+    deckName = 'Practice Deck';
     let pBag = room.bags.__ph;
     if (!pBag || !pBag.length) pBag = room.bags.__ph = shuffle(QUESTION_FORMATS);
     const fmt = pBag.pop();
@@ -315,9 +419,8 @@ function makeQuestion(room, deckId) {
       let bBag = room.bags.__ph_b;
       if (!bBag || !bBag.length) bBag = room.bags.__ph_b = shuffle(BUILDER_PLACEHOLDERS);
       const sample = bBag.pop();
-      const fullSent = sample.words.join(' ');
       raw = {
-        prompt: `[Placeholder – ${fmt.label}] Arrange the tiles in the correct order. (Answer: "${fullSent}")`,
+        prompt: 'Arrange the word tiles in the correct order:',
         tiles: sample.words.slice(),
         answer: sample.words.slice(),
         explanation: sample.explanation
@@ -327,7 +430,7 @@ function makeQuestion(room, deckId) {
       if (!fbBag || !fbBag.length) fbBag = room.bags.__ph_fb = shuffle(FILL_BLANK_PLACEHOLDERS);
       const sample = fbBag.pop();
       raw = {
-        prompt: `[Placeholder – ${fmt.label}] ${sample.prompt} (Answer: "${sample.answers[0]}")`,
+        prompt: sample.prompt,
         answers: sample.answers.slice(),
         explanation: sample.explanation
       };
@@ -336,9 +439,8 @@ function makeQuestion(room, deckId) {
       if (!seBag || !seBag.length) seBag = room.bags.__ph_se = shuffle(SPOT_ERROR_PLACEHOLDERS);
       const sample = seBag.pop();
       const words = sample.sentence.split(/\s+/);
-      const ansText = words[sample.answer];
       raw = {
-        prompt: `[Placeholder – ${fmt.label}] Click the incorrect word in the sentence. (Answer: "${ansText}")`,
+        prompt: 'Click the incorrect word in the sentence:',
         words,
         answer: sample.answer,
         explanation: sample.explanation
@@ -347,9 +449,8 @@ function makeQuestion(room, deckId) {
       let obBag = room.bags.__ph_ob;
       if (!obBag || !obBag.length) obBag = room.bags.__ph_ob = shuffle(OBJECTIVE_PLACEHOLDERS);
       const sample = obBag.pop();
-      const ansText = sample.options[sample.answer];
       raw = {
-        prompt: `[Placeholder – ${fmt.label}] ${sample.prompt} (Answer: "${ansText}")`,
+        prompt: sample.prompt,
         options: sample.options.slice(),
         answer: sample.answer,
         explanation: sample.explanation
@@ -367,7 +468,7 @@ function makeQuestion(room, deckId) {
     explanation: raw.explanation || ''
   };
   if (kind === 'builder') {
-    q.tiles = shuffle(raw.tiles || raw.answer);
+    q.tiles = shuffleTilesNotSolved(raw.tiles || raw.answer, raw.answer);
     q.answer = raw.answer;
   } else if (kind === 'blank') {
     q.answers = (raw.answers || []).slice();
@@ -548,7 +649,7 @@ function armTurnTimer(room) {
 function beginTurn(room) {
   const p = room.players[room.current];
   room.turnPhase = 'question';
-  room.question = p.isBot ? null : makeQuestion(room, p.deckId);
+  room.question = p.isBot ? null : makeQuestion(room, p);
   armTurnTimer(room);
   broadcast(room);
   if (p.isBot) botTurn(room);
@@ -688,10 +789,15 @@ function botPick(opp) {
 function err(ws, text, code) { ws.send(JSON.stringify({ type: 'error', text, code })); }
 const cleanName = (n, d) => (typeof n === 'string' && n.trim() ? n.trim().slice(0, 14) : d);
 
+function isBattleLocked(ctx) {
+  return !!(ctx && (ctx.room.phase === 'battle' || ctx.room.phase === 'coin'));
+}
+
 function attach(ws, room, i) {
   const p = room.players[i];
   if (p.dcTimer) { clearTimeout(p.dcTimer); p.dcTimer = null; }
   p.ws = ws; p.connected = true; p.left = false;
+  ws.inDeckMaker = false;
   ws.ctx = { room, i };
   ws.send(JSON.stringify({ type: 'joined', code: room.code, token: p.token, you: i }));
   broadcast(room);
@@ -755,7 +861,7 @@ function handle(ws, m) {
       return;
     }
     case 'openDeckMaker': {
-      if (ctx && ctx.room.phase === 'battle') return err(ws, 'Finish the battle before editing question decks.');
+      if (isBattleLocked(ctx)) return err(ws, 'Finish the battle before editing question decks.');
       ws.inDeckMaker = true;
       ws.send(JSON.stringify({ type: 'deckLibrary', decks: getAllDecks(), version: getDeckVersion() }));
       return;
@@ -766,32 +872,42 @@ function handle(ws, m) {
     }
     case 'syncDecks': {
       ws.send(JSON.stringify({ type: 'decks', decks: getDeckSummary(), version: getDeckVersion(), serverNow: Date.now(), remote: false }));
-      if (ws.inDeckMaker) {
+      if (ws.inDeckMaker && !isBattleLocked(ctx)) {
         ws.send(JSON.stringify({ type: 'deckLibrarySync', decks: getAllDecks(), version: getDeckVersion() }));
       }
       return;
     }
     case 'viewDeck': {
-      if (ctx && ctx.room.phase === 'battle') return err(ws, 'Cannot inspect deck cards during an active battle.');
+      if (isBattleLocked(ctx)) return err(ws, 'Cannot inspect deck cards during an active battle.');
       const d = findDeck(m.id);
       if (!d) return err(ws, 'Question deck not found.');
       ws.send(JSON.stringify({ type: 'deckCards', deck: d }));
       return;
     }
     case 'saveDeck': {
-      if (ctx && ctx.room.phase === 'battle') return err(ws, 'Finish the battle before editing question decks.');
+      if (isBattleLocked(ctx)) return err(ws, 'Finish the battle before editing question decks.');
       const saved = saveDeck(m.deck);
       if (!saved) return err(ws, 'Please give your deck a valid name.');
-      rooms.forEach(r => { if (r.phase !== 'battle') delete r.bags[saved.id]; });
+      rooms.forEach(r => {
+        if (r.phase !== 'battle') {
+          delete r.bags[saved.id];
+          r.players.forEach(p => { if (p) p.deckState = freshDeckState(); });
+        }
+      });
       ws.send(JSON.stringify({ type: 'deckSaved', deck: saved, decks: getAllDecks(), version: getDeckVersion() }));
       broadcastDecks(ws);
       return;
     }
     case 'deleteDeck': {
-      if (ctx && ctx.room.phase === 'battle') return err(ws, 'Finish the battle before editing question decks.');
+      if (isBattleLocked(ctx)) return err(ws, 'Finish the battle before editing question decks.');
       const res = deleteDeck(m.id);
       if (!res.ok) return err(ws, res.error);
-      rooms.forEach(r => { if (r.phase !== 'battle') delete r.bags[m.id]; });
+      rooms.forEach(r => {
+        if (r.phase !== 'battle') {
+          delete r.bags[m.id];
+          r.players.forEach(p => { if (p) p.deckState = freshDeckState(); });
+        }
+      });
       ws.send(JSON.stringify({ type: 'deckDeleted', id: m.id, decks: getAllDecks(), version: getDeckVersion() }));
       broadcastDecks(ws);
       return;
@@ -854,7 +970,11 @@ function handle(ws, m) {
     if (room.phase !== 'setup' || me.placed || !opp) return err(ws, 'Cannot get ready now.');
     const fleet = buildFleet(room.fleet, m.ships);
     if (!fleet) return err(ws, 'Invalid fleet placement.');
-    const chosenDeck = m.deckId && m.deckId !== 'placeholder' && findDeck(m.deckId) ? m.deckId : 'placeholder';
+    const requested = m.deckId && m.deckId !== 'placeholder' ? findDeck(m.deckId) : null;
+    const populated = getAllDecks().filter(d => d.questions.length > 0);
+    const chosenDeck = (requested && requested.questions.length > 0)
+      ? requested.id
+      : (populated.length ? populated[0].id : 'placeholder');
     me.grid = fleet.grid; me.ships = fleet.ships; me.placed = true;
     if (opp.isBot) { me.deckId = chosenDeck; opp.deckId = chosenDeck; }
     else opp.deckId = chosenDeck;
@@ -869,7 +989,9 @@ function handle(ws, m) {
     const q = room.question;
     let correct = false, correctText;
     if (q.type === 'builder') {
-      correct = Array.isArray(m.order) && m.order.join(' ') === q.answer.join(' ');
+      correct = Array.isArray(m.order)
+        && m.order.length === q.answer.length
+        && m.order.every((t, idx) => String(t) === q.answer[idx]);
       correctText = q.answer.join(' ');
     } else if (q.type === 'blank') {
       const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -959,7 +1081,7 @@ function broadcastDecks(originWs = null) {
     if (ws.readyState !== 1) return;
     const isRemote = ws !== originWs;
     ws.send(isRemote ? msgRemote : msgSelf);
-    if (isRemote && ws.inDeckMaker) ws.send(libSyncMsg);
+    if (isRemote && ws.inDeckMaker && !isBattleLocked(ws.ctx)) ws.send(libSyncMsg);
   }));
 }
 
